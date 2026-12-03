@@ -214,12 +214,6 @@ h1, h2, p, figure { margin: 0; }
 
 .primary-button:hover { background: #1b496a; }
 
-.platform {
-  margin-top: 0.75rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
 .hero-preview, .features, .site-footer {
   width: min(var(--content), calc(100% - var(--gutter) * 2));
   margin-inline: auto;
