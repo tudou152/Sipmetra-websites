@@ -4,6 +4,7 @@
 (() => {
   'use strict';
   const M = window.NotchHydroMemory, { drinks } = window.NotchHydroFluid;
+  const { weekday } = window.NotchHydroLocalization;
   const escapeHTML = text => String(text).replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const key = d => d.toISOString().slice(0, 10), parse = d => new Date(d + 'T12:00:00Z');
@@ -136,8 +137,8 @@
       });
     }
     get active() { return this.owner.page === 'stats'; }
-    text(zh, en) { return this.owner.text(zh, en); }
-    drinkLabel(drink) { return this.owner.drinkLabel?.(drink) ?? (this.owner.english ? drink.en : drink.name); }
+    text(...args) { return this.owner.text(...args); }
+    drinkLabel(drink) { return this.owner.drinkLabel(drink); }
     get weekStartsOnMonday() { return this.owner.generalOptions?.weekStartsOnMonday !== false; }
     periodAt(date) { return period(this.range, date, this.weekStartsOnMonday); }
     get interval() { return this.periodAt(this.anchor); }
@@ -234,7 +235,7 @@
     renderCalendar(days) {
       const first = this.interval.start;
       this.q('.ni-calendar h2').textContent = this.text('每日目标进度', 'Daily goal progress');
-      this.q('.ni-weekdays').innerHTML = M.weekdayHeadings(this.owner.english, this.weekStartsOnMonday).map(name => `<span>${name}</span>`).join('');
+      this.q('.ni-weekdays').innerHTML = M.weekdayHeadings(this.owner.language, this.weekStartsOnMonday).map(name => `<span>${name}</span>`).join('');
       const grid = this.q('.ni-date-grid');
       grid.setAttribute('aria-label', this.periodLabel());
       const empty = '<span aria-hidden="true"></span>'.repeat(M.weekdayColumn(first, this.weekStartsOnMonday));
@@ -244,7 +245,7 @@
         const color = dayColor(day);
         const angle = Math.min(1, day?.progress || 0) * 360;
         const future = date > M.today;
-        const label = M.dateLabel(date, this.owner.english) + ' · ' + (future ? this.text('尚未到来', 'Upcoming') : (day?.total || 0) + ' ml');
+        const label = M.dateLabel(date, this.owner.language) + ' · ' + (future ? this.text('尚未到来', 'Upcoming') : (day?.total || 0) + ' ml');
         return `<button type="button" data-date="${date}" aria-label="${label}" title="${label}" style="--day-color:${color};--progress:${angle}deg"${future || date < M.earliest ? ' disabled' : ''}>${Number(date.slice(-2))}</button>`;
       }).join('');
     }
@@ -255,7 +256,7 @@
       const byDate = new Map(days.map(day => [day.date, day]));
       let cells = '<span></span>'.repeat(M.weekdayColumn(this.interval.start, this.weekStartsOnMonday));
       for (let date = this.interval.start; date < this.interval.end; date = M.addDays(date, 1)) {
-        const day = byDate.get(date), dateLabel = M.dateLabel(date, this.owner.english);
+        const day = byDate.get(date), dateLabel = M.dateLabel(date, this.owner.language);
         if (!day || !day.total) {
           cells += `<span title="${dateLabel}${date <= M.today ? ' · 0 ml' : ''}"></span>`;
           continue;
@@ -298,15 +299,15 @@
       this.q('.ni-rhythm dl').innerHTML = stats.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('');
     }
     periodLabel() {
-      const p = this.interval, en = this.owner.english;
-      if (this.range === 'year') return p.start.slice(0, 4) + (en ? '' : '年');
-      if (this.range === 'month') return M.monthLabel(p.start.slice(0, 7), en);
+      const p = this.interval, language = this.owner.language;
+      if (this.range === 'year') return p.start.slice(0, 4) + M.yearSuffix(language);
+      if (this.range === 'month') return M.monthLabel(p.start.slice(0, 7), language);
       const last = M.addDays(p.end, -1), year = p.start.slice(0,4);
-      const yearLabel = (date,include) => (include ? date.slice(0,4) + (en ? ' ' : '年') : '') + M.dateLabel(date,en);
+      const yearLabel = (date,include) => (include ? date.slice(0, 4) + M.yearSuffix(language) + (['en', 'ko'].includes(language) ? ' ' : '') : '') + M.dateLabel(date, language);
       const first = yearLabel(p.start,year !== M.today.slice(0,4));
       if (this.range === 'week') return first + ' – ' + yearLabel(last,year !== last.slice(0,4));
       const day = parse(p.start).getUTCDay();
-      return first + this.text('周' + ['日','一','二','三','四','五','六'][day], ' ' + ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][day]);
+      return first + (['en', 'ko'].includes(language) ? ' ' : '') + weekday(language, day);
     }
     render() {
       if (!this.active || !this.days.length) return;
@@ -323,7 +324,7 @@
       this.q('.ni-next').setAttribute('aria-label', range === 'day' ? t('查看下一天', 'Next day') : t('查看下一周期', 'Next period'));
       this.q('.ni-next').disabled = this.interval.start === this.periodAt(M.today).start;
       this.q('.ni-prev').disabled = shift(range, this.interval.start, -1) < this.periodAt(M.earliest).start;
-      for (const b of this.root.querySelectorAll('[data-stats-range]')) { b.textContent = (o.english ? { day:'Day',week:'Week',month:'Month',year:'Year' } : { day:'天',week:'周',month:'月',year:'年' })[b.dataset.statsRange]; b.setAttribute('aria-pressed', String(b.dataset.statsRange === range)); }
+      for (const b of this.root.querySelectorAll('[data-stats-range]')) { b.textContent = ({ day: t('天', 'Day'), week: t('周', 'Week'), month: t('月', 'Month'), year: t('年', 'Year') })[b.dataset.statsRange]; b.setAttribute('aria-pressed', String(b.dataset.statsRange === range)); }
       const a = aggregate(this.days, range, this.anchor, M.today, this.weekStartsOnMonday);
       const days = this.days.filter(day => day.date >= a.start && day.date < a.end);
       const day = days[0];
@@ -376,7 +377,7 @@
         const current = range === 'week' ? p.date === this.detailDay : range === 'year' ? p.date.slice(0,7) === M.today.slice(0,7) : range === 'day' ? p.hour === currentHour : false;
         const minimum = p.amount ? .04 : 0;
         const fraction = Math.max(minimum, Math.min(1,p.amount / maximum));
-        const label = this.pointLabel(p) + '，' + (p.future ? t('尚未到来','Upcoming') : `${Math.round(p.amount)} ml`);
+        const label = this.pointLabel(p) + ' · ' + (p.future ? t('尚未到来','Upcoming') : `${Math.round(p.amount)} ml`);
         return `<button type="button" class="ni-mark cursor-interaction${current ? ' current' : ''}${p.amount >= (p.goal || goal) ? ' reached' : ''}${p.future ? ' future' : ''}" data-index="${i}"${p.future || p.date < M.earliest || (range === 'year' && !p.amount) ? ' disabled' : ''} aria-label="${label}" style="left:${position(i,pts.length,width,range)}px;--ni-bar-height:${84 * fraction}px"><span class="ni-bar"${p.color ? ` style="background:${p.color}"` : ''}${range === 'month' ? ' hidden' : ''}></span></button>`;
       }).join('');
       html += `<span class="ni-goal-label" style="top:${range === 'day' ? 0 : goalY - 14}px">${range === 'day' ? Math.round(maximum) : goal}</span><div class="ni-hover" hidden><span class="ni-crosshair"></span><span class="ni-tooltip"><span></span><strong></strong></span><span class="ni-hover-dot"></span></div>`;
@@ -387,24 +388,27 @@
       } else if (range === 'month') {
         axis.innerHTML = [1,15,pts.length].map(n => `<span>${n}${t(' 日','')}</span>`).join('');
       } else {
-        const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
         axis.innerHTML = pts.map(point => {
           let current, label;
           if (range === 'year') {
             const month = Number(point.date.slice(5,7));
             current = point.date.slice(0,7) === M.today.slice(0,7);
-            label = t(month + '月', monthNames[month - 1]);
+            label = M.monthName(month, this.owner.language);
           } else {
-            const weekday = parse(point.date).getUTCDay();
+            const day = parse(point.date).getUTCDay();
             current = point.date === this.detailDay;
-            label = t('周' + ['日','一','二','三','四','五','六'][weekday], ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][weekday]);
+            label = weekday(this.owner.language, day);
           }
           return `<span${current ? ' class="current"' : ''}>${label}</span>`;
         }).join('');
       }
     }
     pointLabel(p) {
-      return this.range === 'day' ? String(p.hour).padStart(2,'0') + ':00 – ' + String(p.hour+1).padStart(2,'0') + ':00' : this.range === 'year' ? M.monthLabel(p.date.slice(0,7),this.owner.english) : M.dateLabel(p.date,this.owner.english) + this.text('周'+['日','一','二','三','四','五','六'][parse(p.date).getUTCDay()],' '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][parse(p.date).getUTCDay()]);
+      const { language } = this.owner;
+      if (this.range === 'day') return String(p.hour).padStart(2, '0') + ':00 – ' + String(p.hour + 1).padStart(2, '0') + ':00';
+      if (this.range === 'year') return M.monthLabel(p.date.slice(0, 7), language);
+      const separator = ['en', 'ko'].includes(language) ? ' ' : '';
+      return M.dateLabel(p.date, language) + separator + weekday(language, parse(p.date).getUTCDay());
     }
     hover(e) {
       const rect = e.currentTarget.getBoundingClientRect(), x = (e.clientX - rect.left) / this.owner.zoom, first = position(0,this.points.length,this.plotWidth,this.range), last = position(this.points.length-1,this.points.length,this.plotWidth,this.range);
@@ -412,7 +416,7 @@
     }
     hoverIndex(i) {
       const p = this.points[i]; if (!p) return;
-      const x = position(i,this.points.length,this.plotWidth,this.range), w = this.owner.english && this.range === 'year' ? 142 : 116;
+      const x = position(i,this.points.length,this.plotWidth,this.range), w = this.owner.language === 'en' && this.range === 'year' ? 142 : 116;
       const tooltipX = Math.max(0,Math.min(this.plotWidth-w,x+10+w <= this.plotWidth ? x+10 : x-w-10)), overlay = this.q('.ni-hover');
       overlay.hidden = false; overlay.querySelector('.ni-crosshair').style.left = x+'px'; const tip = overlay.querySelector('.ni-tooltip'); tip.style.left = tooltipX+'px'; tip.style.width = w+'px';
       tip.querySelector('span').textContent = this.pointLabel(p); tip.querySelector('strong').textContent = p.future ? this.text('尚未到来','Upcoming') : this.range === 'year' ? this.text('日均 ','Daily avg ') + Math.round(p.amount).toLocaleString() + ' ml' : Math.round(p.amount).toLocaleString()+' ml';
@@ -445,13 +449,13 @@
 
       const order = new Set([...(this.owner.drinkCatalog || drinks).map(d => d.id), ...recordedDrinks.keys()]);
       const groups = Array.from(order).filter(id => totals.get(id) > 0).map(id => recordedDrinks.get(id));
-      const date = M.dateLabel(this.detailDay, this.owner.english);
+      const date = M.dateLabel(this.detailDay, this.owner.language);
       const prefix = this.range === 'week' ? t('本周', 'Weekly ') : this.range === 'month' ? t('整月', 'Monthly ') : annual ? t('全年', 'Yearly ') :
         this.detailDay === M.today ? t('今日', "Today's ") : date + ' · ';
       const month = this.range === 'month';
       const detailPeriod = month ? this.periodLabel() : date;
       const title = combined ? detailPeriod + ' · ' + t('饮水明细', 'Drink details') : prefix + t('饮品占比', 'drink breakdown');
-      const recordCount = t(count + ' 次记录', count + (count === 1 ? ' record' : ' records'));
+      const recordCount = this.text('{0} 次记录', count === 1 ? '{0} record' : '{0} records', count);
       const heading = `<div class="ni-section-heading"><h2>${title}</h2>${this.range === 'day' && !combined ? '' : `<span>${recordCount}</span>`}</div>`;
       let composition = '';
       if (groups.length || !combined) {

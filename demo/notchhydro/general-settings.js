@@ -6,7 +6,7 @@
     ['compact', '百分比', 'Percentage'],
     ['iconOnly', '纯图标', 'Icon only']
   ];
-  const websiteURL = 'https://tudou152.github.io/Sipmetra-websites/';
+  const { languages } = window.NotchHydroLocalization;
   const termsURL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
   const subscriptionsURL = 'https://apps.apple.com/account/subscriptions';
   const version = 'v1.6 (Build 2026.11)';
@@ -56,15 +56,15 @@
       });
     }
 
-    t(zh, en) { return this.owner.text(zh, en); }
+    t(...args) { return this.owner.text(...args); }
 
     privacyPolicyLink() {
-      const page = this.t('privacy.html', 'privacy-en.html');
-      return external(websiteURL + page, this.t('隐私政策', 'Privacy policy'));
+      const page = languages[this.owner.language].privacy;
+      return external('../../' + page, this.t('隐私政策', 'Privacy policy'));
     }
 
     renderSections() {
-      const t = (zh, en) => this.t(zh, en);
+      const t = (...args) => this.t(...args);
       const website = this.owner.scene === 'website';
       const toggle = (key, zh, en) => `<label class="ns-toggle"><span>${t(zh,en)}</span>
         <input type="checkbox" role="switch" name="${key}" data-g-toggle="${key}"></label>`;
@@ -90,7 +90,8 @@
         </section>
         <section aria-labelledby="ns-g-region-title">${h('ns-g-region-title','语言与地区','Language & region')}
           <label class="ns-g-row"><span>${t('界面语言','Language')}</span>
-            <select data-g-language><option value="zh">简体中文</option><option value="en">English</option></select></label>
+            <select data-g-language>${Object.entries(languages).map(([code, { tag, name }]) =>
+              `<option value="${code}" lang="${tag}">${name}</option>`).join('')}</select></label>
           <div class="ns-g-row"><span id="ns-g-week-title">${t('每周起始日','Week starts on')}</span>
             <div class="ns-g-segments" role="group" aria-labelledby="ns-g-week-title">
               <button type="button" data-g-week="monday">${t('周一','Monday')}</button>
@@ -113,9 +114,9 @@
 
     sync() {
       const options = this.owner.generalOptions;
-      const languageChanged = this.english !== this.owner.english;
+      const languageChanged = this.language !== this.owner.language;
       if (languageChanged) {
-        this.english = this.owner.english;
+        this.language = this.owner.language;
         this.renderSections();
       }
       if (this.page) {
@@ -131,7 +132,7 @@
         }
       }
       for (const toggle of this.sections.querySelectorAll('[data-g-toggle]')) toggle.checked = options[toggle.dataset.gToggle];
-      this.sections.querySelector('[data-g-language]').value = this.english ? 'en' : 'zh';
+      this.sections.querySelector('[data-g-language]').value = this.language;
       for (const b of this.sections.querySelectorAll('[data-g-style]')) {
         b.setAttribute('aria-pressed', String(b.dataset.gStyle === options.menuBarStyle));
         const image = b.querySelector('img');
@@ -233,7 +234,7 @@
     }
 
     purchaseContent() {
-      const t = (zh, en) => this.t(zh, en);
+      const t = (...args) => this.t(...args);
       const plans = [
         ['lifetime', t('终身会员', 'Lifetime'), '¥18', t('一次付费', 'Pay once')],
         ['annual', t('年度会员', 'Annual'), '¥12', t('/ 年', '/ year')]
@@ -255,7 +256,7 @@
     }
 
     purchaseActions() {
-      const t = (zh, en) => this.t(zh, en);
+      const t = (...args) => this.t(...args);
       const lifetime = this.plan === 'lifetime';
       const startTrial = lifetime && !this.membership;
       const manageAnnual = !lifetime && this.membership === 'annual';
@@ -292,7 +293,7 @@
     }
 
     renderDialog() {
-      const t = (zh, en) => this.t(zh, en);
+      const t = (...args) => this.t(...args);
       const titles = { shortcuts:t('快捷键','Keyboard shortcuts'), about:t('关于','About') };
       let content = '';
       if (this.page === 'shortcuts') {
@@ -300,7 +301,7 @@
         const rows = [
           ['⌥ W', t('展开 / 收起','Open / close panel')],
           ...this.owner.dailyOptions.quickAmounts.map((amount,index) =>
-            ['⌥ ' + (index + 1), t('记录 ', 'Record ') + amount + ' ml']),
+            ['⌥ ' + (index + 1), t('记录 {0} ml', 'Record {0} ml', amount)]),
           ['⌥ → / ⌥ Tab', t('下一个饮品','Next drink')],
           ['⌥ ← / ⌥ ⇧ Tab', t('上一个饮品','Previous drink')],
           ['⌥ ,', t('偏好设置','Preferences')], ['⌥ S',t('统计洞察','Statistics')],

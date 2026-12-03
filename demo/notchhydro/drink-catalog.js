@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const { drinks, palette } = window.NotchHydroFluid;
+  const { languages, text } = window.NotchHydroLocalization;
   const milkDrinks = [
     { id: 'milk', name: '牛奶', en: 'Milk', factor: 1, dot: '#E8DFCF', customColorHex: '#E8DFCF', opacity: .80 },
     { id: 'milktea', name: '奶茶', en: 'Milk Tea', factor: 1, dot: '#D5B08A', customColorHex: '#D5B08A', opacity: .84 }
@@ -34,7 +35,7 @@
       const name = String(value ?? '').trim();
       if (!name || DrinkCatalog.nameLength(name) > 5) return false;
       return !this.items.some(drink => drink.id !== excludingId &&
-        [drink.name, drink.en].some(alias => names.compare(name, alias) === 0));
+        Object.keys(languages).some(language => names.compare(name, text(language, drink.name, drink.en)) === 0));
     }
     select(id, asDefault = true) {
       const drink = this.items.find(item => item.id === id);

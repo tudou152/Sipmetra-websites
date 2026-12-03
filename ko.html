@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="iPhone과 Mac에서 물, 커피, 차를 기록하세요. 생활 패턴에 맞춰 알림을 설정하고 주간 그래프와 월간 달력으로 수분 섭취 습관을 돌아보세요.">
+  <title>Sipmetra · iPhone과 Mac의 수분 섭취 기록</title>
+  <link rel="alternate" hreflang="zh-CN" href="index.html">
+  <link rel="alternate" hreflang="zh-Hant" href="zh-Hant.html">
+  <link rel="alternate" hreflang="en" href="en.html">
+  <link rel="alternate" hreflang="ja" href="ja.html">
+  <link rel="alternate" hreflang="ko" href="ko.html">
+  <link rel="icon" type="image/png" href="assets/sipmetra-small.png?v=b50f78b668b0">
+  <link rel="stylesheet" href="styles.css?v=39679d59dab4">
+  <link rel="stylesheet" href="demo/screen.css?v=b3f9ec8f8e74">
+  <script src="language-menu.js?v=d501e73b7907"></script>
+  <script src="recording-previews.js?v=4ccd82861ab9" defer></script>
+  <script src="demo/screen.js?v=3efa3b590b5d" defer></script>
+</head>
+<body class="home-page" id="top">
+  <header class="site-header">
+    <nav class="navigation" aria-label="주 메뉴">
+      <a class="brand" href="#top" aria-label="Sipmetra 홈">
+        <img src="assets/sipmetra-small.png?v=b50f78b668b0" width="34" height="34" alt="">
+        <span>Sipmetra</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#recording">기록</a></li>
+        <li><a href="#reminders">알림</a></li>
+        <li><a href="#insights">인사이트</a></li>
+        <li class="demo-nav-item"><a href="#demo">체험</a></li>
+        <li class="language-item">
+          <details class="language-picker">
+            <summary>언어</summary>
+            <ul class="language-options">
+              <li><a href="index.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></li>
+              <li><a href="zh-Hant.html" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li>
+              <li><a href="en.html" lang="en" hreflang="en">English</a></li>
+              <li><a href="ja.html" lang="ja" hreflang="ja">日本語</a></li>
+              <li><a href="ko.html" lang="ko" hreflang="ko" aria-current="page">한국어</a></li>
+            </ul>
+          </details>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <img class="hero-icon" src="assets/sipmetra.png?v=bb63abffba3c" width="84" height="84" alt="">
+        <h1 id="hero-title">한 잔 마시고, <wbr><span class="keep-together">탭 한 번으로 기록.</span></h1>
+        <p class="hero-description">iPhone과 Mac에서 생활 패턴에 맞춰 알림을 받고, 매일 언제 어떤 음료를 마셨는지 확인하세요.</p>
+        <div class="hero-actions">
+          <a class="primary-button" href="https://apps.apple.com/cn/app/sipmetra/id6836377243">iPhone용 다운로드</a>
+          <a class="primary-button" href="https://apps.apple.com/cn/app/sipmetra/id6836377243?platform=mac">Mac용 다운로드</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="prototype-section" id="demo" aria-label="수분 섭취 체험" aria-describedby="demo-caption">
+      <div class="prototype-stage">
+        <div class="prototype-screen">
+          <iframe class="prototype-frame" src="demo/notchhydro/embed.html?language=ko&amp;v=f3ee5853e7da" title="Sipmetra 수분 섭취 패널" width="512" height="640" loading="lazy"></iframe>
+        </div>
+      </div>
+      <p class="prototype-caption" id="demo-caption">Dock 아이콘을 눌러 직접 체험해 보세요.</p>
+    </section>
+
+    <section class="hero-preview" id="recording" aria-label="iPhone과 Mac의 수분 섭취 기록">
+      <div class="device-pair">
+        <figure class="device-preview iphone-preview">
+          <div class="preview-media">
+            <div class="recording-media screenshot screenshot-portrait">
+              <video width="720" height="1564"
+                     poster="assets/ko/iphone-hydration-home.webp?v=3f931c22c03a"
+                     aria-label="iPhone에서 물 한 잔을 기록하면 수위가 올라가고 오늘의 수분 섭취량이 업데이트됩니다"
+                     muted playsinline loop controls preload="none">
+                <source src="assets/en/iphone-recording.mp4?v=b51743a79ba9" type="video/mp4">
+                <img src="assets/ko/iphone-hydration-home.webp?v=3f931c22c03a" width="960" height="2086" alt="오늘의 수분 섭취량 1,750mL와 빠른 용량 버튼 3개가 표시된 iPhone 화면">
+              </video>
+              <button class="recording-toggle" type="button" aria-label="iPhone 시연 재생(영어 화면)"
+                      data-play-label="iPhone 시연 재생(영어 화면)" data-pause-label="iPhone 시연 일시 정지" hidden></button>
+            </div>
+          </div>
+          <figcaption>
+            <h2>광고 없는 미니멀 기록, 마신 한 잔을 가볍게</h2>
+            <p>회원가입 불필요 · 길게 드래그해 용량 미세 조정</p>
+          </figcaption>
+        </figure>
+        <figure class="device-preview mac-preview">
+          <div class="preview-media">
+            <div class="recording-media screenshot">
+              <video width="1120" height="700"
+                     poster="assets/ko/notch-recording.webp?v=8b162f501eaf"
+                     aria-label="Mac 패널에서 250mL를 기록하면 수분 섭취량이 1,750mL에서 2,000mL로 올라갑니다"
+                     muted playsinline loop controls preload="none">
+                <source src="assets/en/mac-recording.mp4?v=3333e691cde9" type="video/mp4">
+                <img src="assets/ko/notch-recording.webp?v=8b162f501eaf" width="1120" height="700" alt="오늘의 수분 섭취량 1,750mL와 빠른 용량 버튼 3개가 표시된 Mac 패널">
+              </video>
+              <button class="recording-toggle" type="button" aria-label="Mac 시연 재생(영어 화면)"
+                      data-play-label="Mac 시연 재생(영어 화면)" data-pause-label="Mac 시연 일시 정지" hidden></button>
+            </div>
+          </div>
+          <figcaption>
+            <h2>물 마실 시간이 되면, MacBook 노치 아래로 조용히 펼쳐집니다</h2>
+            <p>광고 없음 · 작업 몰입을 깨지 않는 원클릭 기록</p>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="device-details">
+        <p class="sync-note">오프라인에서도 기록할 수 있습니다. iCloud 동기화를 켜면 iPhone과 Mac에서 섭취 기록, 일일 목표, 알림 일정이 동기화됩니다.</p>
+        <figure class="widget-preview">
+          <img class="screenshot" src="assets/ko/iphone-home-widget.webp?v=6abedb9f6338" width="960" height="528" alt="물, 커피, 차를 기록하는 버튼이 있는 iPhone 홈 화면 위젯" loading="lazy" decoding="async">
+          <figcaption>
+            <h2>홈과 잠금 화면 위젯으로 탭 한 번에 바로 기록</h2>
+            <p>물, 커피, 차 즐겨찾기 조합 개별 설정</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="features">
+      <section class="feature reminders-feature" id="reminders" aria-labelledby="reminders-title">
+        <div class="feature-copy">
+          <h2 id="reminders-title">방해 없는 맞춤 알림, 앱을 열지 않고 바로 기록</h2>
+          <p>점심시간 자동 제외 · 목표 달성 시 알림 종료</p>
+        </div>
+        <img class="screenshot" src="assets/ko/iphone-reminder-actions.webp?v=3ac6df3e1a6b" width="960" height="675" alt="빠른 용량 세 가지가 표시된 iPhone의 펼쳐진 수분 섭취 알림" loading="lazy" decoding="async">
+      </section>
+
+      <section class="feature insights-feature" id="insights" aria-label="주간 및 월간 수분 섭취 인사이트">
+        <div class="insight-pair">
+          <figure class="device-preview">
+            <div class="preview-media">
+              <img class="screenshot" src="assets/ko/weekly-insights.webp?v=23d55b4b4f75" width="840" height="1004" alt="7일간의 수분 섭취량, 가장 자주 마신 시간대, 평균 섭취 간격을 보여 주는 Mac 주간 인사이트" loading="lazy" decoding="async">
+            </div>
+            <figcaption>
+              <h2>이번 주 가장 자주 마신 시간대와 음료별 비율을 한눈에</h2>
+              <p>평균 음수 간격, 일일 횟수 및 음료 구성 자동 분석</p>
+            </figcaption>
+          </figure>
+          <figure class="device-preview">
+            <div class="preview-media">
+              <img class="screenshot screenshot-portrait" src="assets/ko/iphone-monthly-insights.webp?v=a7654a943676" width="960" height="2086" alt="달력에서 날짜별 목표 달성률을 링으로 보여 주는 iPhone 월간 인사이트" loading="lazy" decoding="async">
+            </div>
+            <figcaption>
+              <h2>월간 달력 달성 링으로 매일의 수분 목표 확인</h2>
+              <p>연속 기록 강박 없음 · 날짜별 상세 요약</p>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer home-footer" id="footer">
+    <span>Sipmetra</span>
+    <div class="footer-links">
+      <a href="mailto:tudou152@gmail.com">tudou152@gmail.com</a>
+      <a href="privacy-ko.html">개인정보 처리방침</a>
+    </div>
+  </footer>
+</body>
+</html>

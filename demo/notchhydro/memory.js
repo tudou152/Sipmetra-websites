@@ -90,9 +90,8 @@
   function orderedWeekdays(weekStartsOnMonday = true) {
     return weekStartsOnMonday ? [1, 2, 3, 4, 5, 6, 7] : [7, 1, 2, 3, 4, 5, 6];
   }
-  function weekdayHeadings(english, weekStartsOnMonday = true) {
-    const labels = english ? 'MTWTFSS' : '一二三四五六日';
-    return orderedWeekdays(weekStartsOnMonday).map(day => labels[day - 1]);
+  function weekdayHeadings(language, weekStartsOnMonday = true) {
+    return orderedWeekdays(weekStartsOnMonday).map(day => window.NotchHydroLocalization.weekday(language, day % 7, 'narrow'));
   }
   function weekdayColumn(date, weekStartsOnMonday = true) {
     return (parse(date).getUTCDay() + (weekStartsOnMonday ? 6 : 0)) % 7;
@@ -121,17 +120,31 @@
     return next;
   }
   const swatch = day => day.color ? `linear-gradient(160deg,${rgba(day.color.top)} 0%,${rgba(day.color.reference)} 50%,${rgba(day.color.bottom)} 100%)` : 'none';
-  const dateLabel = (date, english) => {
+  const yearSuffix = language => language === 'en' ? '' : language === 'ko' ? '년' : '年';
+  const monthName = (month, language) => language === 'en' ? months[month - 1] : month + (language === 'ko' ? '월' : '月');
+  const dateLabel = (date, language) => {
     const [, month, day] = date.split('-').map(Number);
-    return english ? `${months[month - 1]} ${day}` : `${month}月${day}日`;
+    const name = monthName(month, language);
+    if (language === 'en') return `${name} ${day}`;
+    return language === 'ko' ? `${name} ${day}일` : `${name}${day}日`;
   };
-  const monthLabel = (month, english) => english ? `${months[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}` : `${month.slice(0, 4)}年${Number(month.slice(5, 7))}月`;
-  function periodLabel(range, cursor, english) {
-    if (range === 'year') return cursor.slice(0, 4) + (english ? '' : '年');
-    if (range === 'month') return monthLabel(cursor, english);
+  const monthLabel = (month, language) => {
+    const name = monthName(Number(month.slice(5, 7)), language), year = month.slice(0, 4);
+    if (language === 'en') return `${name} ${year}`;
+    return language === 'ko' ? `${year}년 ${name}` : `${year}年${name}`;
+  };
+  function periodLabel(range, cursor, language) {
+    if (range === 'year') return cursor.slice(0, 4) + yearSuffix(language);
+    if (range === 'month') return monthLabel(cursor, language);
     const first = addDays(cursor, -6);
-    if (first.slice(0, 7) === cursor.slice(0, 7)) return english ? `${dateLabel(first, true)}–${Number(cursor.slice(-2))}` : `${Number(cursor.slice(5, 7))}月${Number(first.slice(-2))}–${Number(cursor.slice(-2))}日`;
-    return `${dateLabel(first, english)}–${dateLabel(cursor, english)}`;
+    if (first.slice(0, 7) === cursor.slice(0, 7)) {
+      const day = Number(cursor.slice(-2));
+      if (language === 'en') return `${dateLabel(first, language)}–${day}`;
+      const month = monthName(Number(cursor.slice(5, 7)), language);
+      const start = Number(first.slice(-2));
+      return language === 'ko' ? `${month} ${start}–${day}일` : `${month}${start}–${day}日`;
+    }
+    return `${dateLabel(first, language)}–${dateLabel(cursor, language)}`;
   }
-  window.NotchHydroMemory = { snapshot, archive, week, monthSummary, entries, navigate, swatch, dateLabel, monthLabel, periodLabel, monthDates, addDays, validDate, orderedWeekdays, weekdayHeadings, weekdayColumn, waterHabitWeek, today: design.today, earliest: design.historyStart };
+  window.NotchHydroMemory = { snapshot, archive, week, monthSummary, entries, navigate, swatch, dateLabel, monthLabel, monthName, yearSuffix, periodLabel, monthDates, addDays, validDate, orderedWeekdays, weekdayHeadings, weekdayColumn, waterHabitWeek, today: design.today, earliest: design.historyStart };
 })();

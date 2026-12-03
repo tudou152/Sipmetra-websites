@@ -22,20 +22,6 @@ for (const media of document.querySelectorAll('.recording-media')) {
   recordingPreviews.push(video);
 }
 
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver((entries) => {
-    for (const { intersectionRatio, target: video } of entries) {
-      if (intersectionRatio < 0.45) continue;
-      observer.unobserve(video);
-      if (!reducedMotion.matches && video.paused && video.currentTime === 0) {
-        video.play().catch(() => {});
-      }
-    }
-  }, { threshold: 0.45 });
-
-  recordingPreviews.forEach((video) => observer.observe(video));
-}
-
 reducedMotion.addEventListener('change', ({ matches }) => {
   if (matches) recordingPreviews.forEach((video) => video.pause());
 });

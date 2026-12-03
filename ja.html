@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="iPhoneとMacで、水やコーヒー、お茶を記録。生活リズムに合わせてリマインダーを設定し、週ごとのグラフや月間カレンダーで水分補給を振り返れます。">
+  <title>Sipmetra · iPhoneとMacの水分補給記録</title>
+  <link rel="alternate" hreflang="zh-CN" href="index.html">
+  <link rel="alternate" hreflang="zh-Hant" href="zh-Hant.html">
+  <link rel="alternate" hreflang="en" href="en.html">
+  <link rel="alternate" hreflang="ja" href="ja.html">
+  <link rel="alternate" hreflang="ko" href="ko.html">
+  <link rel="icon" type="image/png" href="assets/sipmetra-small.png?v=b50f78b668b0">
+  <link rel="stylesheet" href="styles.css?v=39679d59dab4">
+  <link rel="stylesheet" href="demo/screen.css?v=b3f9ec8f8e74">
+  <script src="language-menu.js?v=d501e73b7907"></script>
+  <script src="recording-previews.js?v=4ccd82861ab9" defer></script>
+  <script src="demo/screen.js?v=3efa3b590b5d" defer></script>
+</head>
+<body class="home-page" id="top">
+  <header class="site-header">
+    <nav class="navigation" aria-label="メインナビゲーション">
+      <a class="brand" href="#top" aria-label="Sipmetra ホーム">
+        <img src="assets/sipmetra-small.png?v=b50f78b668b0" width="34" height="34" alt="">
+        <span>Sipmetra</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#recording">記録</a></li>
+        <li><a href="#reminders">リマインダー</a></li>
+        <li><a href="#insights">インサイト</a></li>
+        <li class="demo-nav-item"><a href="#demo">デモ</a></li>
+        <li class="language-item">
+          <details class="language-picker">
+            <summary>言語</summary>
+            <ul class="language-options">
+              <li><a href="index.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></li>
+              <li><a href="zh-Hant.html" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li>
+              <li><a href="en.html" lang="en" hreflang="en">English</a></li>
+              <li><a href="ja.html" lang="ja" hreflang="ja" aria-current="page">日本語</a></li>
+              <li><a href="ko.html" lang="ko" hreflang="ko">한국어</a></li>
+            </ul>
+          </details>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <img class="hero-icon" src="assets/sipmetra.png?v=bb63abffba3c" width="84" height="84" alt="">
+        <h1 id="hero-title">飲んだらすぐ、<wbr><span class="keep-together">ワンタップで記録。</span></h1>
+        <p class="hero-description">iPhoneとMacで生活リズムに合わせて<span class="keep-together">リマインダー</span>を受け取り、いつ何を飲んだか振り返れます。</p>
+        <div class="hero-actions">
+          <a class="primary-button" href="https://apps.apple.com/cn/app/sipmetra/id6836377243">iPhone版を入手</a>
+          <a class="primary-button" href="https://apps.apple.com/cn/app/sipmetra/id6836377243?platform=mac">Mac版を入手</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="prototype-section" id="demo" aria-label="水分補給の操作デモ" aria-describedby="demo-caption">
+      <div class="prototype-stage">
+        <div class="prototype-screen">
+          <iframe class="prototype-frame" src="demo/notchhydro/embed.html?language=ja&amp;v=f3ee5853e7da" title="Sipmetra 水分補給パネル" width="512" height="640" loading="lazy"></iframe>
+        </div>
+      </div>
+      <p class="prototype-caption" id="demo-caption">Dockのアイコンをクリックして試してみましょう。</p>
+    </section>
+
+    <section class="hero-preview" id="recording" aria-label="iPhoneとMacの水分補給記録">
+      <div class="device-pair">
+        <figure class="device-preview iphone-preview">
+          <div class="preview-media">
+            <div class="recording-media screenshot screenshot-portrait">
+              <video width="720" height="1564"
+                     poster="assets/ja/iphone-hydration-home.webp?v=9cb1db8aa3d2"
+                     aria-label="iPhoneで水を1杯記録すると水位が上がり、今日の水分摂取量が更新される"
+                     muted playsinline loop controls preload="none">
+                <source src="assets/en/iphone-recording.mp4?v=b51743a79ba9" type="video/mp4">
+                <img src="assets/ja/iphone-hydration-home.webp?v=9cb1db8aa3d2" width="960" height="2086" alt="今日の水分摂取量1,750 mLと3つの量ボタンを表示するiPhoneのホーム画面">
+              </video>
+              <button class="recording-toggle" type="button" aria-label="iPhoneのデモを再生（英語表示）"
+                      data-play-label="iPhoneのデモを再生（英語表示）" data-pause-label="iPhoneのデモを一時停止" hidden></button>
+            </div>
+          </div>
+          <figcaption>
+            <h2>広告なし・ミニマル、<wbr>毎日のひと口を静かに記録</h2>
+            <p>登録不要 · 長押しドラッグで杯量を微調整</p>
+          </figcaption>
+        </figure>
+        <figure class="device-preview mac-preview">
+          <div class="preview-media">
+            <div class="recording-media screenshot">
+              <video width="1120" height="700"
+                     poster="assets/ja/notch-recording.webp?v=cafa841192ce"
+                     aria-label="Macのパネルで250 mL記録すると、今日の水分摂取量が1,750 mLから2,000 mLに増える"
+                     muted playsinline loop controls preload="none">
+                <source src="assets/en/mac-recording.mp4?v=3333e691cde9" type="video/mp4">
+                <img src="assets/ja/notch-recording.webp?v=cafa841192ce" width="1120" height="700" alt="今日の水分摂取量1,750 mLと3つの量ボタンを表示するMacのパネル">
+              </video>
+              <button class="recording-toggle" type="button" aria-label="Macのデモを再生（英語表示）"
+                      data-play-label="Macのデモを再生（英語表示）" data-pause-label="Macのデモを一時停止" hidden></button>
+            </div>
+          </div>
+          <figcaption>
+            <h2>水を飲む時間になると、<wbr>MacBookのノッチから静かに展開</h2>
+            <p>広告なし · 作業の集中を妨げずワンクリック記録</p>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="device-details">
+        <p class="sync-note">オフラインでも記録できます。iCloud同期をオンにすると、iPhoneとMacで記録、1日の目標、リマインダーの設定が同期されます。</p>
+        <figure class="widget-preview">
+          <img class="screenshot" src="assets/ja/iphone-home-widget.webp?v=dd95e399a821" width="960" height="528" alt="水、コーヒー、お茶を記録するボタンが並ぶiPhoneのホーム画面ウィジェット" loading="lazy" decoding="async">
+          <figcaption>
+            <h2>ホーム＆ロック画面から<wbr>ワンタップで即記録</h2>
+            <p>水・コーヒー・お茶の定番を個別に配置</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="features">
+      <section class="feature reminders-feature" id="reminders" aria-labelledby="reminders-title">
+        <div class="feature-copy">
+          <h2 id="reminders-title">生活に寄り添う通知、<wbr>アプリを開かずその場で記録</h2>
+          <p>お昼休みを除外 · 目標達成後は自動で停止</p>
+        </div>
+        <img class="screenshot" src="assets/ja/iphone-reminder-actions.webp?v=01ae68f98fa6" width="960" height="675" alt="3つの量を選んで水を記録できる、iPhoneの展開した通知" loading="lazy" decoding="async">
+      </section>
+
+      <section class="feature insights-feature" id="insights" aria-label="週ごと・月ごとの水分補給インサイト">
+        <div class="insight-pair">
+          <figure class="device-preview">
+            <div class="preview-media">
+              <img class="screenshot" src="assets/ja/weekly-insights.webp?v=24b6f479dc6d" width="840" height="1004" alt="7日間の水分摂取量、よく飲む時間帯、飲む間隔の平均がわかるMacの週次インサイト" loading="lazy" decoding="async">
+            </div>
+            <figcaption>
+              <h2>今週よく飲んだ時間帯と<wbr>飲み物の内訳を可視化</h2>
+              <p>平均間隔・1日の回数・ドリンク比率を自動集計</p>
+            </figcaption>
+          </figure>
+          <figure class="device-preview">
+            <div class="preview-media">
+              <img class="screenshot screenshot-portrait" src="assets/ja/iphone-monthly-insights.webp?v=4ee40c4d8e96" width="960" height="2086" alt="1日ごとの目標達成度をリングで示すiPhoneの月間インサイト" loading="lazy" decoding="async">
+            </div>
+            <figcaption>
+              <h2>月間カレンダーのリングで<wbr>日々の目標達成を実感</h2>
+              <p>連続記録のプレッシャーなし · 日別詳細表示</p>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer home-footer" id="footer">
+    <span>Sipmetra</span>
+    <div class="footer-links">
+      <a href="mailto:tudou152@gmail.com">tudou152@gmail.com</a>
+      <a href="privacy-ja.html">プライバシーポリシー</a>
+    </div>
+  </footer>
+</body>
+</html>

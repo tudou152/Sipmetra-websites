@@ -1,8 +1,7 @@
 (() => {
   'use strict';
 
-  const weekdays = ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'];
-  const englishDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const { weekday } = window.NotchHydroLocalization;
   const intervals = [30, 45, 60, 90, 120];
 
   function nextHour(time) {
@@ -86,7 +85,7 @@
     }
 
     renderLabels() {
-      const t = (zh, en) => this.owner.text(zh, en);
+      const t = (...args) => this.owner.text(...args);
       const toggle = (key, zh, en) => `<label class="ns-toggle"><span>${t(zh, en)}</span>
         <input name="reminder-${key}" data-r-toggle="${key}" type="checkbox" role="switch"></label>`;
       this.root.innerHTML = `
@@ -106,9 +105,10 @@
             </div>
           </div>
           <div class="ns-r-days" role="group" aria-labelledby="ns-days-title">${window.NotchHydroMemory.orderedWeekdays(this.weekStartsOnMonday).map(day => {
-            const name = weekdays[day - 1], en = englishDays[day - 1];
-            return `<button type="button" data-r-day="${day}" aria-label="${t(name, en)}">
-              ${t(name.slice(-1), en.slice(0, 3))}</button>`;
+            const name = weekday(this.language, day % 7, 'long');
+            const short = weekday(this.language, day % 7, this.language === 'en' ? 'short' : 'narrow');
+            return `<button type="button" data-r-day="${day}" aria-label="${name}">
+              ${short}</button>`;
           }).join('')}</div>
         </section>
         <section aria-labelledby="ns-interval-title">
@@ -139,13 +139,13 @@
 
     renderPeriods() {
       const periods = this.owner.reminderOptions.periods;
-      const t = (zh, en) => this.owner.text(zh, en);
+      const t = (...args) => this.owner.text(...args);
       if (this.periodList.childElementCount !== periods.length) {
         this.periodList.innerHTML = periods.map((period, index) => {
           const n = index + 1;
-          const start = t(`时段 ${n} 开始时间`, `Period ${n} start time`);
-          const end = t(`时段 ${n} 结束时间`, `Period ${n} end time`);
-          const remove = t(`删除时段 ${n}`, `Remove period ${n}`);
+          const start = t('时段 {0} 开始时间', 'Period {0} start time', n);
+          const end = t('时段 {0} 结束时间', 'Period {0} end time', n);
+          const remove = t('删除时段 {0}', 'Remove period {0}', n);
           return `<div class="ns-r-period" data-r-period="${index}">
             <span class="ns-field"><input type="time" step="60" name="reminder-start-${n}" data-r-time="start" aria-label="${start}"></span>
             <span aria-hidden="true">–</span>
@@ -170,8 +170,8 @@
 
     sync() {
       const weekStartsOnMonday = this.owner.generalOptions?.weekStartsOnMonday !== false;
-      if (!this.periodList || this.english !== this.owner.english || this.weekStartsOnMonday !== weekStartsOnMonday) {
-        this.english = this.owner.english;
+      if (!this.periodList || this.language !== this.owner.language || this.weekStartsOnMonday !== weekStartsOnMonday) {
+        this.language = this.owner.language;
         this.weekStartsOnMonday = weekStartsOnMonday;
         this.renderLabels();
       }

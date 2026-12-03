@@ -1,10 +1,15 @@
 (() => {
   const screen = document.querySelector('.prototype-screen');
   const frame = screen.querySelector('iframe');
-  const english = document.documentElement.lang === 'en';
-  const labels = english
-    ? { record: 'Record water', stats: 'Statistics', settings: 'Settings', close: 'Close panel', achieved: 'Goal reached', fullscreen: 'Enter Full Screen', exitFullscreen: 'Exit Full Screen' }
-    : { record: '记录饮水', stats: '统计洞察', settings: '设置', close: '收起面板', achieved: '已达标', fullscreen: '全屏显示', exitFullscreen: '退出全屏' };
+  const language = document.documentElement.lang;
+  const translations = {
+    'zh-CN': { record: '记录饮水', stats: '统计洞察', settings: '设置', close: '收起面板', achieved: '已达标', fullscreen: '全屏显示', exitFullscreen: '退出全屏' },
+    'zh-Hant': { record: '記錄飲水', stats: '統計洞察', settings: '設定', close: '收合面板', achieved: '已達標', fullscreen: '全螢幕顯示', exitFullscreen: '結束全螢幕' },
+    en: { record: 'Record water', stats: 'Statistics', settings: 'Settings', close: 'Close panel', achieved: 'Goal reached', fullscreen: 'Enter Full Screen', exitFullscreen: 'Exit Full Screen' },
+    ja: { record: '水分を記録', stats: '統計', settings: '設定', close: 'パネルを閉じる', achieved: '目標達成', fullscreen: 'フルスクリーン表示', exitFullscreen: 'フルスクリーンを終了' },
+    ko: { record: '수분 섭취 기록', stats: '통계', settings: '설정', close: '패널 닫기', achieved: '목표 달성', fullscreen: '전체 화면 보기', exitFullscreen: '전체 화면 종료' },
+  };
+  const labels = translations[language] ?? translations.en;
 
   screen.insertAdjacentHTML('beforeend', `
     <div class="prototype-menu-bar">
@@ -44,7 +49,7 @@
   const dockButtons = [...dock.querySelectorAll('button')];
   const fullscreenButton = screen.querySelector('.prototype-fullscreen');
   const actions = [status, ...dockButtons];
-  const timeFormat = new Intl.DateTimeFormat(document.documentElement.lang, {
+  const timeFormat = new Intl.DateTimeFormat(language, {
     weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   });
   let panel;

@@ -48,8 +48,8 @@
       }
     }
 
-    t(zh, en) { return this.owner.text(zh, en); }
-    name(drink) { return this.owner.english ? drink.en : drink.name; }
+    t(...args) { return this.owner.text(...args); }
+    name(drink) { return this.owner.drinkLabel(drink); }
     drink(id) { return this.owner.drinkCatalog.find(drink => drink.id === id); }
 
     makeRow(drink) {
@@ -67,8 +67,8 @@
     }
 
     sync() {
-      const languageChanged = this.english !== this.owner.english;
-      this.english = this.owner.english;
+      const languageChanged = this.language !== this.owner.language;
+      this.language = this.owner.language;
       this.root.querySelector('h2').textContent = this.t('饮品与补水系数', 'Drinks & hydration factors');
       const add = this.root.querySelector('[data-add]');
       add.textContent = this.t('+ 自定义饮品', '+ Add drink');
@@ -88,28 +88,28 @@
         box.checked = enabled.has(drink.id);
         box.disabled = box.checked && enabled.size === 1;
         row.dataset.enabled = String(box.checked);
-        box.setAttribute('aria-label', this.t('启用' + name, 'Enable ' + name));
+        box.setAttribute('aria-label', this.t('启用{0}', 'Enable {0}', name));
         box.parentElement.title = box.disabled ? this.t('至少启用一款饮品', 'Keep one drink enabled') : box.getAttribute('aria-label');
         row.querySelector('.nd-name').textContent = name;
         row.querySelector('.nd-dot').style.backgroundColor = drink.dot;
         row.querySelector('.nd-factor').textContent = factorLabel(drink.factor) + '×';
         const edit = row.querySelector('[data-edit]');
-        edit.title = this.t('编辑' + name, 'Edit ' + name);
+        edit.title = this.t('编辑{0}', 'Edit {0}', name);
         edit.setAttribute('aria-label', edit.title + this.t('，补水系数 ', ', hydration factor ') + factorLabel(drink.factor));
         const handle = row.querySelector('[data-drag]');
-        handle.setAttribute('aria-label', this.t('调整' + name + '的顺序', 'Reorder ' + name));
+        handle.setAttribute('aria-label', this.t('调整{0}的顺序', 'Reorder {0}', name));
         handle.title = this.t('拖动或按上下方向键排序', 'Drag or use the up and down arrow keys to reorder');
         const select = row.querySelector('[data-select]');
         select.textContent = active ? this.t('当前使用', 'Current') : this.t('设为当前', 'Select');
         select.setAttribute('aria-pressed', String(active));
-        select.setAttribute('aria-label', this.t('选择' + name, 'Select ' + name));
+        select.setAttribute('aria-label', this.t('选择{0}', 'Select {0}', name));
       });
       const reveal = this.root.querySelector('[data-reveal]');
       const count = this.owner.drinkCatalog.length - enabled.size;
       reveal.hidden = count === 0;
       reveal.setAttribute('aria-expanded', String(this.showAll));
       reveal.textContent = this.showAll ? this.t('收起未启用饮品', 'Hide disabled drinks') :
-        this.t('展开 ' + count + ' 款未启用饮品', 'Show ' + count + ' disabled drinks');
+        this.t('展开 {0} 款未启用饮品', 'Show {0} disabled drinks', count);
       if (this.draft && languageChanged) this.renderEditor();
     }
 
@@ -164,7 +164,7 @@
       if (this.confirming) {
         this.editor.innerHTML = `<h3 id="nd-editor-title"></h3><p></p><div class="nd-actions">
           <button type="button" data-cancel></button><button type="button" class="nd-danger" data-confirm-delete></button></div>`;
-        this.editor.querySelector('h3').textContent = this.t('删除“' + this.name(original) + '”？', 'Delete “' + this.name(original) + '”?');
+        this.editor.querySelector('h3').textContent = this.t('删除“{0}”？', 'Delete “{0}”?', this.name(original));
         this.editor.querySelector('p').textContent = this.t('历史饮水记录会保留。', 'Past drink records will be kept.');
         this.editor.querySelector('[data-cancel]').textContent = this.t('取消', 'Cancel');
         this.editor.querySelector('[data-confirm-delete]').textContent = this.t('删除', 'Delete');

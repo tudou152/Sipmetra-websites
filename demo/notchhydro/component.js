@@ -216,12 +216,12 @@
     get hydrationPanel() { return this.getAttribute('variant') === 'hydration'; }
     get recordingPage() { return this.page !== 'stats' && this.page !== 'settings'; }
     get reduced() { return this.hasAttribute('reduced') || this.media.matches; }
-    get english() { return this.getAttribute('language') === 'en'; }
+    get language() { return window.NotchHydroLocalization.normalize(this.getAttribute('language')); }
     get drinkCatalog() { return this.catalog.items; }
     get currentDrink() { return this.catalog.current; }
     get enabledDrinks() { return this.catalog.enabled; }
-    drinkLabel(drink, english = this.english) {
-      return this.catalog.customNames.get(drink.id) ?? (english ? drink.en : drink.name);
+    drinkLabel(drink) {
+      return this.catalog.customNames.get(drink.id) ?? this.text(drink.name, drink.en);
     }
     drinkNameAvailable(name, excludingId) { return this.catalog.isNameAvailable(name, excludingId); }
     toggleDrink(id) {
@@ -296,7 +296,7 @@
     }
     setGeneralOption(key, value) {
       if (key === 'language') {
-        if (value === 'zh' || value === 'en') this.setAttribute('language', value);
+        this.setAttribute('language', window.NotchHydroLocalization.normalize(value));
         return;
       }
       const options = this.generalOptions;
@@ -348,8 +348,7 @@
       if (offset === 0) return time;
       if (offset === 1) return this.text('明天 ', 'Tomorrow ') + time;
       const weekday = (demoWeekday + Math.floor(at / dayMinutes)) % 7;
-      return this.text('周' + '日一二三四五六'[weekday],
-        ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][weekday]) + ' ' + time;
+      return window.NotchHydroLocalization.weekday(this.language, weekday) + ' ' + time;
     }
     reminderStatus() {
       if (this.reminderToastUntil > this.time()) return this.reminderTitle();
@@ -360,7 +359,7 @@
       }
       const seconds = Math.ceil(this.remaining);
       const min = Math.floor(seconds / 60), sec = String(seconds % 60).padStart(2, '0');
-      return this.text(`${min} 分 ${sec} 秒后提醒`, `Reminder in ${min}m ${sec}s`);
+      return this.text('{0} 分 {1} 秒后提醒', 'Reminder in {0}m {1}s', min, sec);
     }
     reminderTitle() {
       if (this.total >= this.goal) return this.text('要不要喝口水，歇一下？', 'Fancy a sip and a little break?');
@@ -400,11 +399,17 @@
         options.lightRate = Math.min(options.lightRate, rate);
       }
     }
-    text(zh, en) { return this.english ? en : zh; }
+    text(zh, en, ...values) { return window.NotchHydroLocalization.text(this.language, zh, en, ...values); }
+    localizePanel() {
+      const { tag, panel } = window.NotchHydroLocalization.languages[this.language];
+      this.lang = tag;
+      this.setAttribute('aria-label', panel);
+    }
     time() { return performance.now() / 1000; }
     connectedCallback() {
       // Start audio only when the user interacts with the website preview.
       if (this.getAttribute('scene') === 'website') this.audio.enabled = true;
+      this.localizePanel();
       this.resize.observe(this); window.addEventListener('keydown', this.keyListener);
       document.addEventListener('visibilitychange', this.stopHiddenAudio);
       this.reset(this.getAttribute('scene') || 'cup'); this.layout();
@@ -423,6 +428,7 @@
     }
     attributeChangedCallback(name, old, value) {
       if (old === value || !this.isConnected) return;
+      if (name === 'language') this.localizePanel();
       if (name === 'auto-collapse' || name === 'language') this.dispatchEvent(new Event('hydro-preferences-change'));
       if (name === 'scene') this.reset(value); else if (name === 'geometry' || name === 'zoom') this.layout();
       else if (name === 'variant') { this.audio.stop(); this.reset(this.getAttribute('scene') || 'cup'); this.layout(); }
@@ -566,7 +572,7 @@
       this.el.drink.classList.toggle('long', name.length >= 4);
       this.el.drink.title = name;
       this.el.dot.style.background = d.dot;
-      this.el.drink.setAttribute('aria-label', this.text(`${name}，切换饮品`, `${name}, switch drink`));
+      this.el.drink.setAttribute('aria-label', this.text('{0}，切换饮品', '{0}, switch drink', name));
       this.el.drink.disabled = !!this.hold;
       this.el.forecast.querySelector('.nh-forecast-label').textContent = this.text('预计', 'Preview'); this.el.undo.textContent = this.text('撤销', 'Undo');
       this.el.reopen.textContent = this.text('展开饮水面板', 'Open hydration panel');
@@ -577,7 +583,7 @@
         const raw = this.dailyOptions.quickAmounts[index];
         button.dataset.amount = String(raw);
         button.firstElementChild.textContent = '+' + raw;
-        button.setAttribute('aria-label', this.text(`记录 ${raw} 毫升${d.name}`, `Record ${raw} ml ${d.en}`));
+        button.setAttribute('aria-label', this.text('记录 {0} 毫升{1}', 'Record {0} ml {1}', raw, name));
       });
     }
     updateGuidance() {
@@ -586,12 +592,12 @@
       const minutes = Math.max(0, Math.ceil(this.remaining / 60));
       const label = this.nextReminderLabel();
       this.el.relative.textContent = paused ? this.text('今日已达标', 'Goal reached today') :
-        this.sampleMinutes === null || minutes > this.reminderOptions.interval ? label : this.text(`${minutes} 分钟后提醒`, `Remind in ${minutes} min`);
+        this.sampleMinutes === null || minutes > this.reminderOptions.interval ? label : this.text('{0} 分钟后提醒', 'Remind in {0} min', minutes);
       this.el.exact.textContent = paused || this.sampleMinutes === null ? this.el.relative.textContent : label + this.text(' 提醒', ' reminder');
       const remainingReminders = Math.max(1, this.reminderPlan.count);
       const suggested = Math.ceil(Math.max(0, this.goal - this.total) / remainingReminders / this.currentDrink.factor / 25) * 25;
-      const goal = this.text(`目标 ${this.goal} ml`, `Goal ${this.goal} ml`);
-      const suggestion = this.text(`每次约 ${suggested} ml`, `~${suggested} ml each`);
+      const goal = this.text('目标 {0} ml', 'Goal {0} ml', this.goal);
+      const suggestion = this.text('每次约 {0} ml', '~{0} ml each', suggested);
       const hasSuggestion = !reached && this.reminderPlan.count > 0;
       this.el['serving-goal'].textContent = goal;
       this.el.suggestion.textContent = suggestion;
@@ -601,6 +607,7 @@
       this.el.serving.tabIndex = this.hydrationPanel && hasSuggestion ? 0 : -1;
       this.el.serving.setAttribute('aria-label', this.hydrationPanel ? (hasSuggestion ? goal + ' · ' + suggestion : goal) : suggestion);
       this.el.next.disabled = paused || this.sampleMinutes === null;
+      this.el.next.setAttribute('aria-label', this.text('下次提醒时间，长按调整', 'Next reminder time, hold to adjust'));
     }
     renderPresetHint() {
       const adjusting = this.ruler || this.rulerExit || this.hold;
@@ -644,9 +651,9 @@
       const f = this.feedback;
       if (f.undone) return this.text('已撤销', 'Undone');
       if (f.showGoalStatus) return this.text('今日已达标', 'Goal reached today');
-      if (f.affirmation === 'first') return this.text(`今天第一杯 · +${f.raw} ml`, `First cup today · +${f.raw} ml`);
-      if (f.affirmation === 'half') return this.text(`到一半了 · +${f.raw} ml`, `Halfway · +${f.raw} ml`);
-      return this.text(`已记录 ${f.raw} ml`, `Recorded ${f.raw} ml`);
+      if (f.affirmation === 'first') return this.text('今天第一杯 · +{0} ml', 'First cup today · +{0} ml', f.raw);
+      if (f.affirmation === 'half') return this.text('到一半了 · +{0} ml', 'Halfway · +{0} ml', f.raw);
+      return this.text('已记录 {0} ml', 'Recorded {0} ml', f.raw);
     }
     setPreview(raw) {
       if (this.hold) return;
@@ -953,7 +960,7 @@
       this.el.readout.style.transform = `translateY(${-Math.max(0, draw.emphasis) * 18}px) scale(${1 + draw.emphasis})`;
       this.el['pour-prefix'].textContent = this.hold?.cancelling ? '+' : this.text('正在注水 +', 'Pouring +');
       this.el.count.textContent = String(Math.round(this.roundLiveRaw));
-      this.el.effective.textContent = this.currentDrink.factor === 1 ? '' : this.text(` (有效 +${Math.round(this.roundLiveEffective)} ml)`, ` (effective +${Math.round(this.roundLiveEffective)} ml)`);
+      this.el.effective.textContent = this.currentDrink.factor === 1 ? '' : this.text(' (有效 +{0} ml)', ' (effective +{0} ml)', Math.round(this.roundLiveEffective));
       const pop = this.refined && !this.reduced && this.completedAt ? Math.sin(Math.max(0, now - this.completedAt) * 18) * Math.exp(-Math.max(0, now - this.completedAt) * 14) * .13 : 0;
       this.el.check.style.transform = `scale(${1 + pop})`;
       const reminderPageVisible = this.page === 'settings' && this.dailySettings.section === 'reminders';

@@ -105,7 +105,7 @@
     }
 
     renderLabels() {
-      const t = (zh, en) => this.owner.text(zh, en);
+      const t = (...args) => this.owner.text(...args);
       const tabs = [
         ['daily', t('日常', 'Daily')], ['reminders', t('提醒', 'Reminders')],
         ['drinks', t('饮品', 'Drinks')], ['general', t('通用', 'General')]
@@ -133,7 +133,7 @@
               <div class="ns-heading"><h2 id="ns-cups-title">${t('快捷杯量', 'Quick amounts')}</h2>
                 <button type="button" data-action="reset">${t('恢复默认', 'Reset')}</button></div>
               <div class="ns-cups">${[0, 1, 2].map(i => numberField('cup-' + i,
-                t('快捷杯量 ' + (i + 1), 'Quick amount ' + (i + 1)), 'ml', 20, 1500, 10)).join('')}</div>
+                t('快捷杯量 {0}', 'Quick amount {0}', i + 1), 'ml', 20, 1500, 10)).join('')}</div>
             </section>
             <section aria-labelledby="ns-hold-title">
               <div class="ns-heading"><h2 id="ns-hold-title"><label for="ns-hold">${hold}</label></h2>
@@ -157,8 +157,8 @@
     sync(commitDraft = false) {
       if (this.root.hidden) return;
       const { owner } = this;
-      if (!this.fields || this.english !== owner.english) {
-        this.english = owner.english;
+      if (!this.fields || this.language !== owner.language) {
+        this.language = owner.language;
         this.renderLabels();
       }
       for (const tab of this.root.querySelectorAll('[role=tab]')) {
@@ -178,7 +178,7 @@
       const { quickAmounts, holdEnabled, lightRate, firmRate } = owner.dailyOptions;
       const fields = this.fields;
       fields.goal.value = owner.goal;
-      fields.goal.setAttribute('aria-valuetext', owner.text(owner.goal + ' 毫升', owner.goal + ' milliliters'));
+      fields.goal.setAttribute('aria-valuetext', owner.text('{0} 毫升', '{0} milliliters', owner.goal));
       const progress = (owner.goal - Number(fields.goal.min)) / (Number(fields.goal.max) - Number(fields.goal.min));
       fields.goal.style.setProperty('--ns-progress', progress * 100 + '%');
       this.root.querySelector('.ns-goal-value strong').textContent = owner.goal;

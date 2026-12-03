@@ -29,37 +29,38 @@
     background: radial-gradient(circle at 63% 34%, #40627b, #0c1118 62%);
   }
 </style>
+<script src="localization.js?v=130fbcbd81f7"></script>
 <script defer src="tokens.js?v=0caa48b5163d"></script>
 <script defer src="assets/symbols.js?v=3590abdb7ce7"></script>
 <script defer src="assets/insights-symbols.js?v=f136912dec65"></script>
 <script defer src="assets/menu-bar-previews.js?v=39423056fe3d"></script>
 <script defer src="assets/audio-assets.js?v=e7ecf1bbf998"></script>
-<script defer src="panel-style.js?v=164ccb900fe6"></script>
+<script defer src="panel-style.js?v=c29f248e776b"></script>
 <script defer src="liquid-color.js?v=3435c36a7e70"></script>
 <script defer src="fluid.js?v=0db8d5c4d13e"></script>
-<script defer src="drink-catalog.js?v=26fee269292f"></script>
+<script defer src="drink-catalog.js?v=c9f49a8f22e7"></script>
 <script defer src="audio.js?v=9d7837224283"></script>
-<script defer src="memory.js?v=908f77c966c5"></script>
-<script defer src="insights.js?v=647f72b31f92"></script>
+<script defer src="memory.js?v=304203f1671c"></script>
+<script defer src="insights.js?v=061f56d61df3"></script>
 <script defer src="insights-menu.js?v=30a480a9d398"></script>
-<script defer src="reminder-settings.js?v=08847422b51d"></script>
-<script defer src="drink-settings.js?v=4f6ad62aa1d6"></script>
-<script defer src="general-settings.js?v=b5cc00749a96"></script>
-<script defer src="daily-settings.js?v=a98fd7409d84"></script>
-<script defer src="component.js?v=c1017c58bfd6"></script>
+<script defer src="reminder-settings.js?v=7ce60f5998f1"></script>
+<script defer src="drink-settings.js?v=fe93ac4efaa4"></script>
+<script defer src="general-settings.js?v=6b2bfebb0849"></script>
+<script defer src="daily-settings.js?v=6cc4573da180"></script>
+<script defer src="component.js?v=6aa3fef63552"></script>
 </head>
 <body>
   <div class="screen-notch" aria-hidden="true"></div>
   <notch-hydro-demo variant="hydration" geometry="notch" zoom="1" scene="website" language="zh" aria-label="Sipmetra 饮水面板"></notch-hydro-demo>
   <div class="screen-camera" aria-hidden="true"></div>
   <script>
-    if (new URLSearchParams(location.search).get('language') === 'en') {
-      document.documentElement.lang = 'en';
-      document.title = 'Sipmetra hydration panel';
-      const panel = document.querySelector('notch-hydro-demo');
-      panel.setAttribute('language', 'en');
-      panel.setAttribute('aria-label', document.title);
-    }
+    const { languages, normalize } = window.NotchHydroLocalization;
+    const language = normalize(new URLSearchParams(location.search).get('language'));
+    document.documentElement.lang = languages[language].tag;
+    document.title = languages[language].panel;
+    const panel = document.querySelector('notch-hydro-demo');
+    panel.setAttribute('language', language);
+    panel.setAttribute('aria-label', document.title);
   </script>
 </body>
 </html>
