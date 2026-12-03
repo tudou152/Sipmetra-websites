@@ -238,7 +238,7 @@
         ['lifetime', t('终身会员', 'Lifetime'), '¥18', t('一次付费', 'Pay once')],
         ['annual', t('年度会员', 'Annual'), '¥12', t('/ 年', '/ year')]
       ];
-      return `<div class="ns-p-brand"><img src="assets/pro-app-icon.png" width="41" height="41" alt="">
+      return `<div class="ns-p-brand"><img src="assets/pro-app-icon.png?v=b3439431d1e3" width="41" height="41" alt="">
           <h2 id="ns-g-dialog-title">NotchHydro <span>Pro</span></h2></div>
         <ul class="ns-p-perks" aria-label="${t('会员权益','Pro features')}">
           <li>${t('完整历史与月度、年度趋势','Full history and monthly & yearly trends')}</li>

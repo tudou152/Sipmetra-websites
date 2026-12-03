@@ -3,27 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Track hydration on iPhone and Mac with reminders that fit your day. Reach your daily goal and collect a piece of amber. Join the beta on TestFlight.">
+  <meta name="description" content="Log water, coffee, and tea on iPhone and Mac. Set reminders around your day and see your drinking habits in weekly charts and a monthly calendar.">
   <title>Sipmetra · Hydration tracking for iPhone and Mac</title>
   <link rel="alternate" hreflang="zh-CN" href="index.html">
   <link rel="alternate" hreflang="en" href="en.html">
-  <link rel="icon" type="image/png" href="assets/sipmetra-small.png?v=a50e4382760d">
-  <link rel="stylesheet" href="styles.css?v=1dcd980704b7">
+  <link rel="icon" type="image/png" href="assets/sipmetra-small.png?v=b50f78b668b0">
+  <link rel="stylesheet" href="styles.css?v=5e935b49cb4b">
   <link rel="stylesheet" href="demo/screen.css?v=b3f9ec8f8e74">
   <script src="language-menu.js?v=d501e73b7907"></script>
   <script src="recording-previews.js?v=5bd41632312c" defer></script>
-  <script src="demo/screen.js?v=379202166154" defer></script>
+  <script src="demo/screen.js?v=a2c1bbe520e0" defer></script>
 </head>
 <body class="home-page" id="top">
   <header class="site-header">
     <nav class="navigation" aria-label="Main navigation">
       <a class="brand" href="#top" aria-label="Sipmetra home">
-        <img src="assets/sipmetra-small.png?v=a50e4382760d" width="34" height="34" alt="">
+        <img src="assets/sipmetra-small.png?v=b50f78b668b0" width="34" height="34" alt="">
         <span>Sipmetra</span>
       </a>
       <ul class="nav-links">
         <li><a href="#recording">Logging</a></li>
-        <li><a href="#amber">Amber</a></li>
+        <li><a href="#reminders">Reminders</a></li>
         <li><a href="#insights">Insights</a></li>
         <li class="demo-nav-item"><a href="#demo">Demo</a></li>
         <li class="language-item">
@@ -42,9 +42,9 @@
   <main>
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-content">
-        <img class="hero-icon" src="assets/sipmetra.png?v=474a07f941d0" width="84" height="84" alt="">
-        <h1 id="hero-title">Reach your hydration goal.<br><span>Collect a piece of amber.</span></h1>
-        <p class="hero-description">Log your drinks on iPhone and Mac, with reminders that fit your day.</p>
+        <img class="hero-icon" src="assets/sipmetra.png?v=bb63abffba3c" width="84" height="84" alt="">
+        <h1 id="hero-title">Finished your drink?<br><span>Log it in a tap.</span></h1>
+        <p class="hero-description">Set reminders on iPhone and Mac, then look back at when and what you drank.</p>
         <div class="hero-actions">
           <a class="primary-button" href="https://testflight.apple.com/join/gCJ51gYR">Join the iPhone beta</a>
           <a class="primary-button" href="https://testflight.apple.com/join/qNRPEf7V">Join the Mac beta</a>
@@ -56,7 +56,7 @@
     <section class="prototype-section" id="demo" aria-label="Interactive hydration demo" aria-describedby="demo-caption">
       <div class="prototype-stage">
         <div class="prototype-screen">
-          <iframe class="prototype-frame" src="demo/notchhydro/embed.html?language=en" title="Sipmetra hydration panel" width="512" height="640" loading="lazy"></iframe>
+          <iframe class="prototype-frame" src="demo/notchhydro/embed.html?language=en&amp;v=3f81b4644c71" title="Sipmetra hydration panel" width="512" height="640" loading="lazy"></iframe>
         </div>
       </div>
       <p class="prototype-caption" id="demo-caption">Pick a Dock icon to try the demo.</p>
@@ -67,78 +67,78 @@
         <figure class="device-preview iphone-preview">
           <div class="preview-media">
             <div class="recording-media screenshot screenshot-portrait">
-              <video width="540" height="1174"
-                     poster="assets/en/iphone-hydration-home.webp?v=a2f141196d75"
-                     aria-label="Logging 250 mL on iPhone raises the water level to 2,000 mL and forms a piece of amber"
+              <video width="720" height="1564"
+                     poster="assets/en/iphone-hydration-home.webp?v=5be3b07fea08"
+                     aria-label="Logging a glass of water on iPhone raises the water level and updates today’s intake"
                      muted playsinline loop controls preload="none">
-                <source src="assets/en/iphone-recording.mp4?v=94e1e7ee75b6" type="video/mp4">
-                <img src="assets/en/iphone-hydration-home.webp?v=a2f141196d75" width="540" height="1174" alt="Logging 250 mL on iPhone raises the water level to 2,000 mL and forms a piece of amber">
+                <source src="assets/en/iphone-recording.mp4?v=b51743a79ba9" type="video/mp4">
+                <img src="assets/en/iphone-hydration-home.webp?v=5be3b07fea08" width="960" height="2086" alt="Logging a glass of water on iPhone raises the water level and updates today’s intake">
               </video>
               <button class="recording-toggle" type="button" aria-label="Play iPhone demo"
                       data-play-label="Play iPhone demo" data-pause-label="Pause iPhone demo" hidden></button>
             </div>
           </div>
           <figcaption>
-            <h2>Pick up your iPhone and log a drink.</h2>
-            <p>See how much you’ve had today and when your next reminder is due.</p>
+            <h2>Log your cup size on iPhone.</h2>
+            <p>Choose a drink and tap an amount, or press and drag to adjust it. With sound on, you’ll hear five notes when you reach your goal.</p>
           </figcaption>
         </figure>
-        <figure class="device-preview mac-preview" id="reminders">
+        <figure class="device-preview mac-preview">
           <div class="preview-media">
             <div class="recording-media screenshot">
               <video width="1120" height="700"
-                     poster="assets/en/notch-recording.webp?v=fa0ebcc6e389"
-                     aria-label="The Mac notch panel opens and logging 250 mL reaches the goal and forms a piece of amber"
+                     poster="assets/en/notch-recording.webp?v=0bda212b29d6"
+                     aria-label="The Mac panel shows the water level rising from 1,750 to 2,000 mL after a 250 mL entry"
                      muted playsinline loop controls preload="none">
-                <source src="assets/en/mac-recording.mp4?v=b30197e4c25c" type="video/mp4">
-                <img src="assets/en/notch-recording.webp?v=fa0ebcc6e389" width="1120" height="700" alt="The Mac notch panel opens and logging 250 mL reaches the goal and forms a piece of amber">
+                <source src="assets/en/mac-recording.mp4?v=3333e691cde9" type="video/mp4">
+                <img src="assets/en/notch-recording.webp?v=0bda212b29d6" width="1120" height="700" alt="The Mac panel shows the water level rising from 1,750 to 2,000 mL after a 250 mL entry">
               </video>
               <button class="recording-toggle" type="button" aria-label="Play Mac demo"
                       data-play-label="Play Mac demo" data-pause-label="Pause Mac demo" hidden></button>
             </div>
           </div>
           <figcaption>
-            <h2>Log a drink from your Mac’s notch.</h2>
-            <p>When a reminder is due, the panel opens automatically below the notch. To log a drink anytime, click the menu bar droplet or press <kbd>⌥ W</kbd>.</p>
+            <h2>Log a drink from the top of your Mac screen.</h2>
+            <p>Click the menu bar droplet or press <kbd>⌥ W</kbd> to open the panel. It also opens when a reminder is due.</p>
           </figcaption>
         </figure>
       </div>
       <div class="device-details">
-        <p class="sync-note">Turn on iCloud sync to see the drinks you log and the amber you collect on both devices.</p>
+        <p class="sync-note">Log drinks offline. With iCloud sync on, your iPhone and Mac share your entries, daily goal, and reminder schedule.</p>
         <figure class="widget-preview">
-          <img class="screenshot" src="assets/en/iphone-home-widget.webp?v=d87669c85493" width="960" height="528" alt="The iPhone Home Screen widget has buttons for 150, 250, and 350 mL" loading="lazy" decoding="async">
-          <figcaption>Log a glass of water with a tap on your Home Screen.</figcaption>
+          <img class="screenshot" src="assets/en/iphone-home-widget.webp?v=63ffeefe6d4b" width="960" height="528" alt="An iPhone Home Screen widget with buttons for water, coffee, and tea" loading="lazy" decoding="async">
+          <figcaption>Tap a widget to log one of your usual drinks.</figcaption>
         </figure>
       </div>
     </section>
 
     <div class="features">
-      <section class="feature amber-feature" id="amber" aria-labelledby="amber-title">
+      <section class="feature reminders-feature" id="reminders" aria-labelledby="reminders-title">
         <div class="feature-copy">
-          <h2 id="amber-title">Reach your goal and watch a droplet turn into amber.</h2>
-          <p>The drinks you logged today give it its color.</p>
+          <h2 id="reminders-title">Give your reminders a lunch break.</h2>
+          <p>Choose your days, time slots, and reminder interval. On iPhone, expand a notification and tap an amount to log water.</p>
         </div>
-        <img class="screenshot" src="assets/en/goal-amber.webp?v=d6cf933b6a41" width="1760" height="1100" alt="A mint-green piece of amber floats over the water in the Mac panel as the daily goal is reached" loading="lazy" decoding="async">
+        <img class="screenshot" src="assets/en/reminder-settings.webp?v=30f453b4c2cf" width="840" height="1150" alt="Mac reminder settings with separate time slots for the morning and afternoon" loading="lazy" decoding="async">
       </section>
 
-      <section class="feature insights-feature" id="insights" aria-label="Hydration insights and amber collection">
+      <section class="feature insights-feature" id="insights" aria-label="Weekly and monthly hydration insights">
         <div class="insight-pair">
           <figure class="device-preview">
             <div class="preview-media">
-              <img class="screenshot" src="assets/en/weekly-insights.webp?v=157876daf174" width="1760" height="1100" alt="The Mac weekly view shows seven days of intake and four pieces of amber for goals reached" loading="lazy" decoding="async">
+              <img class="screenshot" src="assets/en/weekly-insights.webp?v=6eac0f8d71b9" width="840" height="940" alt="Mac Weekly Insights with seven days of intake, peak drinking time, and the average interval between drinks" loading="lazy" decoding="async">
             </div>
             <figcaption>
-              <h2>See how much you drank this week.</h2>
-              <p>See your daily intake and the days you reached your goal at a glance.</p>
+              <h2>When do you drink most often?</h2>
+              <p>The weekly chart shows your intake each day, along with your peak drinking time and the average gap between drinks.</p>
             </figcaption>
           </figure>
           <figure class="device-preview">
             <div class="preview-media">
-              <img class="screenshot screenshot-portrait" src="assets/en/iphone-monthly-jar.webp?v=9daf02f98d96" width="960" height="2088" alt="The October jar on iPhone holds 18 pieces of amber" loading="lazy" decoding="async">
+              <img class="screenshot screenshot-portrait" src="assets/en/iphone-monthly-insights.webp?v=9f72e13bd55a" width="960" height="2086" alt="iPhone Monthly Insights with a progress ring for each day on the calendar" loading="lazy" decoding="async">
             </div>
             <figcaption>
-              <h2>Collect a piece of amber for each day you reach your goal.</h2>
-              <p>Open the glass jar to see what you’ve collected this month.</p>
+              <h2>Which days did you reach your goal?</h2>
+              <p>Each ring fills as you get closer to that day’s goal. Tap a date to see your intake and the drinks that contributed.</p>
             </figcaption>
           </figure>
         </div>

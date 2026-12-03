@@ -155,14 +155,7 @@
     return mixture && mixture.linearTransmittance.map(t => 255 * encode(t ** relativeThickness));
   }
 
-  // Pass attenuationColor to THREE.Color.setRGB(...channels) in linear sRGB.
-  // Reference thickness and material thickness share the model's length unit.
-  function materialParameters(mixture, referenceThickness = 1) {
-    if (!Number.isFinite(referenceThickness) || referenceThickness <= 0) throw new RangeError('Expected positive finite reference thickness');
-    return mixture && { color: 0xffffff, attenuationColor: [...mixture.linearTransmittance], attenuationDistance: referenceThickness };
-  }
-
-  const api = { mix, transmittedRGB, materialParameters };
-  if (typeof window !== 'undefined') window.NotchHydroAmber = api;
+  const api = { mix, transmittedRGB };
+  if (typeof window !== 'undefined') window.NotchHydroLiquidColor = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

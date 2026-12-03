@@ -236,6 +236,12 @@ h1, h2, p, figure { margin: 0; }
 .device-pair { grid-template-areas: "mac iphone"; }
 .mac-preview { grid-area: mac; }
 .iphone-preview { grid-area: iphone; }
+.insight-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.insight-pair .preview-media { justify-items: center; }
+.insight-pair .screenshot:not(.screenshot-portrait) { width: min(100%, 24rem); }
 
 .preview-media {
   display: grid;
@@ -328,19 +334,14 @@ h1, h2, p, figure { margin: 0; }
 
 .widget-preview {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(0.75rem, 2vw, 1.35rem);
-  padding: 0.7rem;
-  border: 1px solid #e0eee8;
-  border-radius: 1.125rem;
-  background: #f2f9f6;
+  justify-items: center;
+  gap: 0.75rem;
 }
 
-.widget-preview .screenshot { border-radius: 0.65rem; box-shadow: none; }
+.widget-preview .screenshot { width: min(100%, 22rem); }
 
 .widget-preview figcaption {
-  padding-inline-end: 0.25rem;
+  text-align: center;
   font-weight: 650;
   line-height: 1.5;
 }
@@ -380,12 +381,15 @@ kbd {
   border-top: 1px solid var(--rule);
 }
 
-.amber-feature {
+.reminders-feature {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(1.5rem, 5.5vw, 5rem);
   align-items: center;
 }
+
+.reminders-feature .screenshot { width: min(100%, 22rem); justify-self: center; }
+.reminders-feature .feature-copy { max-width: 26rem; justify-self: center; }
 
 .policy {
   width: min(44rem, calc(100% - var(--gutter) * 2));
@@ -446,7 +450,7 @@ kbd {
 .site-footer a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 
 @media (max-width: 47rem) {
-  .device-pair, .insight-pair, .device-details, .amber-feature { grid-template-columns: minmax(0, 1fr); }
+  .device-pair, .insight-pair, .device-details, .reminders-feature { grid-template-columns: minmax(0, 1fr); }
   .device-pair { grid-template-areas: "iphone" "mac"; }
   .device-pair, .insight-pair { gap: clamp(2.25rem, 7vw, 3.25rem); }
   .preview-media { min-height: 0; }
@@ -454,7 +458,7 @@ kbd {
   .device-details { justify-items: center; }
   .sync-note { text-align: center; }
   .widget-preview { width: min(100%, 30rem); }
-  .amber-feature { gap: 1.375rem; }
+  .reminders-feature { gap: 1.375rem; }
   .feature-copy { max-width: 32rem; }
   .site-header { margin-top: 0.75rem; top: 0.75rem; }
 }

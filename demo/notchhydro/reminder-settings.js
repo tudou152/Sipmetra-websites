@@ -3,7 +3,7 @@
 
   const weekdays = ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'];
   const englishDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  const intervals = [30, 45, 60, 90];
+  const intervals = [30, 45, 60, 90, 120];
 
   function nextHour(time) {
     const [hour, minute] = time.split(':');
@@ -21,7 +21,18 @@
       });
       this.root.addEventListener('change', event => {
         const field = event.target;
-        if (field.type === 'time') {
+        if (field.matches('[data-r-preset-interval]')) {
+          const custom = this.root.querySelector('[data-r-custom-interval]');
+          const customMode = field.value === 'custom';
+          custom.hidden = !customMode;
+          if (customMode) { custom.value = owner.reminderOptions.interval; custom.focus(); custom.select(); }
+          else { owner.reminderOptions.interval = Number(field.value); this.changed('interval'); }
+        } else if (field.matches('[data-r-custom-interval]')) {
+          const value = field.valueAsNumber;
+          if (Number.isInteger(value) && value >= 15 && value <= 240) {
+            owner.reminderOptions.interval = value; this.changed('interval');
+          } else field.value = owner.reminderOptions.interval;
+        } else if (field.type === 'time') {
           const period = owner.reminderOptions.periods[Number(field.closest('[data-r-period]').dataset.rPeriod)];
           if (field.value) {
             period[field.dataset.rTime] = field.value;
@@ -68,12 +79,9 @@
       } else if (data.rPreset) {
         state.weekdays = data.rPreset === 'weekdays' ? [1, 2, 3, 4, 5] : [1, 2, 3, 4, 5, 6, 7];
         this.changed('weekdays');
-      } else if (data.rInterval !== undefined) {
-        state.interval = Number(data.rInterval);
-        this.changed('interval');
       } else if (data.rTest !== undefined) {
         this.owner.testReminder();
-        this.owner.el.announcement.textContent = this.owner.text('该喝水了', 'Time for water');
+        this.owner.el.announcement.textContent = this.owner.el.toast.textContent;
       }
     }
 
@@ -106,8 +114,12 @@
         <section aria-labelledby="ns-interval-title">
           <div class="ns-heading">
             <h2 id="ns-interval-title">${t('提醒间隔', 'Reminder interval')}</h2>
-            <div class="ns-r-intervals" role="group" aria-labelledby="ns-interval-title">${intervals.map(minutes =>
-              `<button type="button" data-r-interval="${minutes}" aria-label="${t(minutes + ' 分钟', minutes + ' minutes')}">${minutes}m</button>`).join('')}</div>
+            <div class="ns-interval-fields">
+              <select data-r-preset-interval aria-labelledby="ns-interval-title">${intervals.map(minutes =>
+                `<option value="${minutes}">${minutes} ${t('分钟', 'min')}</option>`).join('')}
+                <option value="custom">${t('自定义', 'Custom')}</option></select>
+              <input data-r-custom-interval type="number" min="15" max="240" step="1" aria-label="${t('提醒间隔（分钟）', 'Reminder interval in minutes')}" hidden>
+            </div>
           </div>
           <div class="ns-r-options">
             ${toggle('afterGoal', '达标后继续提醒', 'Continue reminding after goal')}
@@ -168,9 +180,11 @@
       for (const day of this.root.querySelectorAll('[data-r-day]')) {
         day.setAttribute('aria-pressed', String(state.weekdays.includes(Number(day.dataset.rDay))));
       }
-      for (const button of this.root.querySelectorAll('[data-r-interval]')) {
-        button.setAttribute('aria-pressed', String(state.interval === Number(button.dataset.rInterval)));
-      }
+      const preset = intervals.includes(state.interval);
+      this.root.querySelector('[data-r-preset-interval]').value = preset ? String(state.interval) : 'custom';
+      const custom = this.root.querySelector('[data-r-custom-interval]');
+      custom.hidden = preset;
+      custom.value = state.interval;
       for (const field of this.root.querySelectorAll('[data-r-toggle]')) field.checked = state[field.dataset.rToggle];
       this.refreshStatus();
     }

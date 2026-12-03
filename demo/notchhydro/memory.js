@@ -18,7 +18,7 @@
     return Array.from({ length }, (_, i) => `${year}-${String(m).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`);
   };
   const validDate = date => /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(parse(date).valueOf()) && dateKey(parse(date)) === date;
-  function snapshot(date, records, goal = 2000, profileId) {
+  function snapshot(date, records, goal = 2000) {
     const copy = records.filter(r => Number.isFinite(r.raw) && r.raw > 0).map(r =>
       Object.freeze({ drink: r.drink, raw: r.raw, effective: r.effective ?? Math.round(r.raw * r.drink.factor),
         ...(r.time ? { time: r.time } : {}) }));
@@ -29,14 +29,12 @@
     }
     const color = palette(copy, null);
     if (color) {
-      for (const channels of [color.top, color.reference, color.bottom, color.amber.linearTransmittance]) Object.freeze(channels);
-      Object.freeze(color.amber);
+      for (const channels of [color.top, color.reference, color.bottom]) Object.freeze(channels);
       Object.freeze(color);
     }
     const total = copy.reduce((sum, r) => sum + r.effective, 0);
     const progress = goal > 0 ? clamp(total / goal) : 0;
-    const shape = profileId && progress >= 1 ? window.NotchHydroCollection.earn(profileId, date) : null;
-    return Object.freeze({ date, records: Object.freeze(copy), total, goal, progress, color, shape,
+    return Object.freeze({ date, records: Object.freeze(copy), total, goal, progress, color,
       drinks: Object.freeze([...groups.values()].map(Object.freeze)) });
   }
   // Seeded illustrative history; the six previously reviewed days take priority.
@@ -54,7 +52,7 @@
     });
     return snapshot(date, servings);
   }
-  function archive(records, goal = 2000, profileId, scene) {
+  function archive(records, goal = 2000, scene) {
     if (!past) {
       const fixed = new Map(design.history.map(day => [day.date, day])); past = [];
       for (let date = design.historyStart; date < design.today; date = addDays(date, 1)) {
@@ -78,7 +76,7 @@
       waterHabitPast ||= Object.freeze(past.map(day => day.date.startsWith(waterHabitMonth) ? waterHabitDay(day.date) : day));
       history = waterHabitPast;
     }
-    return [...history, snapshot(design.today, records, goal, profileId)];
+    return [...history, snapshot(design.today, records, goal)];
   }
   const week = (records, goal = 2000) => archive(records, goal).slice(-7);
   function monthSummary(days, month, now = design.today) {

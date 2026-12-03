@@ -3,7 +3,7 @@
   'use strict';
   const { drinks, palette } = window.NotchHydroFluid;
   const milkDrinks = [
-    { id: 'milk', name: '牛奶', en: 'Milk', factor: 1, dot: '#E8DFCF', opacity: .80 },
+    { id: 'milk', name: '牛奶', en: 'Milk', factor: 1, dot: '#E8DFCF', customColorHex: '#E8DFCF', opacity: .80 },
     { id: 'milktea', name: '奶茶', en: 'Milk Tea', factor: 1, dot: '#D5B08A', customColorHex: '#D5B08A', opacity: .84 }
   ];
   const defaults = [...drinks, ...milkDrinks.map(withPalette)].map(drink =>

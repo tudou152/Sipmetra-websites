@@ -3,7 +3,7 @@
  */
 (() => {
   'use strict';
-  const M = window.NotchHydroMemory, { drinks, rgba } = window.NotchHydroFluid;
+  const M = window.NotchHydroMemory, { drinks } = window.NotchHydroFluid;
   const escapeHTML = text => String(text).replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const key = d => d.toISOString().slice(0, 10), parse = d => new Date(d + 'T12:00:00Z');
@@ -19,11 +19,25 @@
   }
   function aggregate(days, range, anchor, today = M.today, weekStartsOnMonday = true) {
     const p = period(range, anchor, weekStartsOnMonday), included = days.filter(d => d.date >= p.start && d.date < p.end && d.date <= today);
-    const first = p.start < M.earliest ? M.earliest : p.start, last = M.addDays(p.end, -1) < today ? M.addDays(p.end, -1) : today;
-    const elapsed = last < first ? 0 : Math.round((parse(last) - parse(first)) / 86400000) + 1;
+    const recorded = included.filter(day => day.records.length).length;
     const total = included.reduce((s, d) => s + d.total, 0);
-    return { ...p, total, average: elapsed ? Math.round(total / elapsed) : 0,
+    return { ...p, total, average: recorded ? Math.round(total / recorded) : 0,
       goalDays: included.filter(d => d.total >= d.goal).length, count: Math.round((parse(p.end) - parse(p.start)) / 86400000) };
+  }
+  function dayColor(day) {
+    if (!day?.records.length) return '#b4c7d0';
+    // Use the recorded recipe and effective amount for the calendar, as in InsightsDayColors.
+    const weights = new Map();
+    for (const { drink, effective } of day.records) {
+      const weight = effective * (drink.id === 'water' ? 1 : 1.3);
+      if (weight > 0) weights.set(drink.dot, (weights.get(drink.dot) || 0) + weight);
+    }
+    let color, total = 0;
+    for (const [next, weight] of weights) {
+      total += weight;
+      color = color ? `color-mix(in oklab, ${color}, ${next} ${weight / total * 100}%)` : next;
+    }
+    return color || '#b4c7d0';
   }
   function chartPoints(days, range, anchor, records = [], weekStartsOnMonday = true) {
     const p = period(range, anchor, weekStartsOnMonday), map = new Map(days.map(d => [d.date, d]));
@@ -32,13 +46,13 @@
     if (range === 'year') return Array.from({ length: 12 }, (_, i) => {
       const date = p.start.slice(0, 4) + '-' + String(i + 1).padStart(2, '0') + '-01';
       const v = aggregate(days, 'month', date);
-      // The native chart shows ml/day. The memory calendar retains each day's capped progress.
-      const last = M.addDays(v.end, -1) < M.today ? M.addDays(v.end, -1) : M.today;
-      const count = last < v.start ? 0 : Math.round((parse(last) - parse(v.start)) / 86400000) + 1;
-      return { date, amount: count ? v.total / count : 0, future: date > M.today };
+      return { date, amount: v.average, future: date > M.today };
     });
     const result = [];
-    for (let date = p.start; date < p.end; date = M.addDays(date, 1)) result.push({ date, amount: map.get(date)?.total || 0, future: date > M.today });
+    for (let date = p.start; date < p.end; date = M.addDays(date, 1)) {
+      const day = map.get(date);
+      result.push({ date, amount: day?.total || 0, color: day && dayColor(day), goal: day?.goal, future: date > M.today });
+    }
     return result;
   }
   function position(i, count, width, range) {
@@ -70,65 +84,23 @@
       this.root.setAttribute('aria-labelledby', 'nh-page-title');
       this.root.innerHTML = `<div class="ni-page"><div class="ni-scroll" role="region" aria-label="洞察内容"><div class="ni-content">
           <div class="ni-header"><div class="ni-period"><button type="button" class="ni-prev cursor-interaction">${symbol('previous')}</button><span class="ni-period-label"></span><button type="button" class="ni-next cursor-interaction">${symbol('next')}</button></div><div class="ni-ranges" role="group" aria-label="洞察时间范围">${['day','week','month','year'].map(r => `<button type="button" class="cursor-interaction" data-stats-range="${r}"></button>`).join('')}</div></div>
-          <section class="ni-day-overview" aria-labelledby="ni-day-title" hidden>
-            <div class="ni-day-intake"><h2 class="ni-day-heading" id="ni-day-title"></h2>
-              <div class="ni-day-amount"><strong class="ni-day-volume"></strong><span class="ni-day-unit">ml</span></div>
-              <div class="ni-day-note"><i class="ni-day-waterline" aria-hidden="true" hidden></i><span class="ni-day-goal"></span></div>
-            </div>
-            <button type="button" class="ni-day-amber cursor-interaction" aria-haspopup="dialog" hidden><canvas width="192" height="192" aria-hidden="true"></canvas></button>
-          </section>
-          <section class="ni-week-collection" aria-labelledby="ni-week-title" hidden>
-            <div class="ni-week-heading"><h2 id="ni-week-title"></h2><span class="ni-week-goals"></span></div>
-            <div class="ni-week-days" role="group"></div>
-          </section>
-          <section class="ni-month-collection" aria-labelledby="ni-month-title" hidden>
-            <h2 id="ni-month-title"></h2>
-            <div class="ni-month-layout">
-              <div class="ni-month-calendar">
-                <div class="ni-month-weekdays" aria-hidden="true"></div>
-                <div class="ni-month-grid" role="group"></div>
-              </div>
-              <div class="ni-month-display"><button type="button" class="ni-month-jar-open cursor-interaction" aria-haspopup="dialog"><span class="ni-month-jar-slot"></span></button><span class="ni-month-goals"></span></div>
-            </div>
-          </section>
-          <section class="ni-year-collection" aria-labelledby="ni-year-title" hidden>
-            <h2 id="ni-year-title"></h2>
-            <div class="ni-year-jars" role="group"></div>
-          </section>
           <div class="ni-metrics"></div>
+          <section class="ni-calendar" hidden><h2></h2><div class="ni-weekdays" aria-hidden="true"></div><div class="ni-date-grid" role="group"></div></section>
+          <section class="ni-year-grid" hidden><h2></h2><div class="ni-heat-scroll"><div class="ni-heat" role="group"></div></div></section>
           <section class="ni-card ni-chart">
             <div class="ni-chart-heading"><h2 class="ni-chart-title"></h2><span class="ni-chart-average" hidden></span></div>
             <div class="ni-chart-body"><div class="ni-plot" role="group"></div><div class="ni-axis" aria-hidden="true"></div></div></section>
-          <section class="ni-card ni-breakdown"></section><section class="ni-card ni-timeline"></section>
+          <section class="ni-rhythm" hidden><h2></h2><dl></dl></section><section class="ni-card ni-breakdown"></section><section class="ni-card ni-timeline"></section>
         </div></div><div class="ni-scrollbar" aria-hidden="true"><span></span></div>
         <form class="ni-editor" hidden></form></div>`;
       owner.el.shell.append(this.root); this.q = s => this.root.querySelector(s);
-      this.yearJarTransition = new window.NotchHydroAnnualJarTransition(this);
+      this.history = [];
+      const stylesheet = document.createElement('link');
+      stylesheet.rel = 'stylesheet'; stylesheet.href = 'insights.css?v=417becaa99b6';
+      owner.shadowRoot.append(stylesheet);
       this.root.addEventListener('click', event => {
-        const button = event.target.closest('[data-year-month]');
-        if (button && !button.disabled) this.openYearMonth(button.dataset.yearMonth);
-      });
-      const monthGrid = this.q('.ni-month-grid');
-      const highlightDay = button => this.monthJar?.highlight(button?.dataset.monthDay || null);
-      for (const type of ['pointerover', 'focusin']) {
-        monthGrid.addEventListener(type, event => highlightDay(event.target.closest('[data-month-day]')));
-      }
-      monthGrid.addEventListener('pointerleave', () => highlightDay(monthGrid.querySelector('button:focus-visible')));
-      monthGrid.addEventListener('focusout', event => highlightDay(event.relatedTarget?.closest?.('[data-month-day]') || monthGrid.querySelector('button:hover')));
-      monthGrid.addEventListener('click', event => {
-        const button = event.target.closest('[data-month-day]');
-        if (button && !button.disabled) this.openMonthDay(button.dataset.monthDay);
-      });
-      this.q('.ni-day-amber').addEventListener('click', event => {
-        const button = event.currentTarget;
-        if (button.dataset.amberDay) owner.openMemoryAmber(button.dataset.amberDay, button);
-      });
-      this.q('.ni-week-days').addEventListener('click', event => {
-        const button = event.target.closest('[data-preview-day]');
-        if (!button || button.disabled) return;
-        const date = button.dataset.previewDay;
-        this.selectDay(date);
-        if (button.dataset.memoryState === 'amber') owner.openMemoryAmber(date, button);
+        const button = event.target.closest('[data-date]');
+        if (button && !button.disabled) this.drillDown('day', button.dataset.date);
       });
       this.q('.ni-prev').addEventListener('click', () => this.move(-1)); this.q('.ni-next').addEventListener('click', () => this.move(1));
       this.q('.ni-ranges').addEventListener('click', e => { const b = e.target.closest('[data-stats-range]'); if (b) this.selectRange(b.dataset.statsRange); });
@@ -147,7 +119,13 @@
       this.q('.ni-plot').addEventListener('pointerleave', () => this.clearHover());
       this.q('.ni-plot').addEventListener('focusin', e => { const b = e.target.closest('[data-index]'); if (b) this.hoverIndex(Number(b.dataset.index)); });
       this.q('.ni-plot').addEventListener('focusout', () => this.clearHover());
-      this.q('.ni-plot').addEventListener('click', e => { const b = e.target.closest('[data-index]'); if (b && this.range === 'week') this.selectDay(this.points[Number(b.dataset.index)].date); });
+      this.q('.ni-plot').addEventListener('click', event => {
+        const mark = event.target.closest('[data-index]');
+        if (!mark || mark.disabled) return;
+        const point = this.points[Number(mark.dataset.index)];
+        if (this.range !== 'day') this.drillDown(this.range === 'year' ? 'month' : 'day', point.date);
+        else this.hoverIndex(Number(mark.dataset.index));
+      });
       this.q('.ni-scroll').addEventListener('scroll', () => this.scrollbar());
       this.q('.ni-scrollbar').addEventListener('pointerdown', e => {
         const scroll = this.q('.ni-scroll'), start = scroll.scrollTop, y = e.clientY, target = e.currentTarget;
@@ -171,7 +149,7 @@
     }
     get detailDay() { const p = this.interval; return this.range === 'day' ? p.start : this.selected >= p.start && this.selected < p.end ? this.selected : M.addDays(p.end, -1) < M.today ? M.addDays(p.end, -1) : M.today; }
     get detailRecords() {
-      const dates = this.range === 'day' || this.range === 'week' ? [this.detailDay] : this.days.filter(d => d.date >= this.interval.start && d.date < this.interval.end).map(d => d.date);
+      const dates = this.range === 'day' ? [this.detailDay] : this.days.filter(d => d.date >= this.interval.start && d.date < this.interval.end).map(d => d.date);
       return dates.flatMap(date => this.records(date)).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
     }
     showStats() {
@@ -180,9 +158,8 @@
       const fromSettings = o.page === 'settings';
       if (fromSettings) o.dailySettings.hide();
       if (o.page !== 'stats') this.transition();
-      if (o.memorable) { o.goalAt = null; o.audio.stopFormation(); }
-      o.panelAmber?.hide(o.total >= o.goal);
-      o.page = 'stats'; o.memoryVisible = o.memorable; this.syncMemory();
+      o.goalAt = null;
+      o.page = 'stats'; o.memoryVisible = true; this.syncMemory();
       o.setPreview(null); o.el.body.setAttribute('inert', ''); o.el.body.setAttribute('aria-hidden', 'true');
       // A collapse can leave this page faded out if another page is opened next.
       this.root.style.opacity = o.opening ? o.el.body.style.opacity : '';
@@ -195,9 +172,7 @@
       const o = this.owner;
       const fromSettings = o.page === 'settings';
       if (fromSettings) o.dailySettings.hide();
-      this.clearCollectionNavigation();
-      this.jarViewer?.close(false);
-      o.memoryAmberViewer?.close(false);
+      this.clearPeriodNavigation();
       if (o.page !== 'record') this.transition(); o.page = 'record'; o.memoryVisible = false;
       this.root.inert = true;
       this.root.hidden = true; o.el.body.removeAttribute('inert'); o.el.body.removeAttribute('aria-hidden');
@@ -212,94 +187,40 @@
     closeTools() {
       this.actions?.close();
     }
-    clearCollectionNavigation() {
+    clearPeriodNavigation() {
       this.closeTools();
-      this.yearJarTransition?.cancel();
-      this.yearOrigin = this.monthOrigin = null;
+      this.history = [];
     }
-    openYearMonth(month) {
-      const date = month + '-01';
-      if (!this.owner.memorable || this.range !== 'year' || !M.validDate(date) ||
-          date < this.interval.start || date >= this.interval.end || date < M.earliest || date > M.today) return;
-      const button = this.q(`[data-year-month="${month}"]`);
-      if (!button || button.disabled) return;
-      const from = this.yearJarTransition?.capture(button.querySelector('.ni-year-jar-slot'));
-      const origin = { month, scrollTop: this.q('.ni-scroll').scrollTop };
-      this.selectRange('month', date, null, origin);
-      this.owner.el.back.focus({ preventScroll: true });
-      this.yearJarTransition?.play(from, this.q('.ni-month-jar-slot'), 'month');
-    }
-    openMonthDay(date) {
-      if (!this.owner.memorable || this.range !== 'month' || !M.validDate(date) || date > M.today ||
-          date < M.earliest || date < this.interval.start || date >= this.interval.end) return;
-      const origin = { date, scrollTop: this.q('.ni-scroll').scrollTop };
-      this.selectRange('day', date, origin, this.yearOrigin);
+    drillDown(range, date) {
+      this.history.push({ range: this.range, date: this.anchor, scroll: this.q('.ni-scroll').scrollTop, source: { ...this.owner.shadowRoot.activeElement?.dataset } });
+      this.selectRange(range, date, true);
       this.owner.el.back.focus({ preventScroll: true });
     }
-    returnToMonth() {
-      const origin = this.monthOrigin;
-      if (!this.owner.memorable || this.range !== 'day' || !origin) return false;
-      this.selectRange('month', origin.date, null, this.yearOrigin);
-      this.q('.ni-scroll').scrollTop = origin.scrollTop;
-      this.q(`[data-month-day="${origin.date}"]`).focus({ preventScroll: true });
+    returnToParentPeriod() {
+      const previous = this.history.pop();
+      if (!previous) return false;
+      this.selectRange(previous.range, previous.date, true);
+      this.q('.ni-scroll').scrollTop = previous.scroll;
+      const trigger = previous.source;
+      if (trigger?.date) this.q(`[data-date="${trigger.date}"]`)?.focus({ preventScroll: true });
+      else if (trigger?.index !== undefined) this.q(`[data-index="${trigger.index}"]`)?.focus({ preventScroll: true });
       return true;
     }
-    returnToYear() {
-      const origin = this.yearOrigin;
-      if (!this.owner.memorable || this.range !== 'month' || !origin) return false;
-      const date = this.interval.start, month = date.slice(0, 7);
-      const from = this.yearJarTransition?.capture(this.q('.ni-month-jar-slot'));
-      this.selectRange('year', date);
-      this.annualJars?.resumeMonth(month);
-      const scroll = this.q('.ni-scroll');
-      scroll.scrollTop = month.slice(0, 4) === origin.month.slice(0, 4) ? origin.scrollTop : 0;
-      const button = this.q(`[data-year-month="${month}"]`);
-      if (button) {
-        // An adjacent month might be on a different row or even in another year.
-        if (month !== origin.month) {
-          const target = button.getBoundingClientRect(), clip = scroll.getBoundingClientRect();
-          const delta = Math.min(0, target.top - clip.top) + Math.max(0, target.bottom - clip.bottom);
-          if (clip.height) scroll.scrollTop += delta * scroll.clientHeight / clip.height;
-        }
-        button.focus({ preventScroll: true });
-        this.yearJarTransition?.play(from, button.querySelector('.ni-year-jar-slot'), 'year');
-      }
-      return true;
-    }
-    returnToCollection() {
-      return this.returnToMonth() || this.returnToYear();
-    }
-    selectRange(range, cursor = null, monthOrigin = null, yearOrigin = null) {
-      if (!['day','week','month','year'].includes(range)) return;
-      if (!cursor && range === this.range && (this.monthOrigin || this.yearOrigin)) return;
-      if (range === 'month' && !cursor && this.returnToMonth()) return;
-      if (range === 'year' && !cursor && this.returnToYear()) return;
-      this.yearJarTransition?.cancel();
-      this.monthOrigin = monthOrigin;
-      this.yearOrigin = yearOrigin;
-      this.jarViewer?.close(false);
-      this.owner.memoryAmberViewer?.close(false);
-      if (!cursor && this.owner.memorable && ((this.range === 'week' && range === 'day') || (this.range === 'day' && range === 'week'))) {
-        cursor = this.detailDay;
-      }
-      if (!cursor && this.owner.getAttribute?.('scene') === 'water-habit') {
-        cursor = this.range === 'week' ? this.detailDay : this.anchor;
-      }
-      this.range = range; this.anchor = cursor || M.today; this.selected = cursor && cursor < M.today ? cursor : M.today;
+    selectRange(range, cursor = this.anchor, nested = false) {
+      if (!['day', 'week', 'month', 'year'].includes(range)) return;
+      if (!nested) this.clearPeriodNavigation();
+      this.range = range; this.anchor = cursor || M.today; this.selected = this.anchor;
       this.closeEditor(); this.syncMemory(); this.owner.renderMemory(); this.render(); this.q('.ni-scroll').scrollTop = 0; this.owner.dispatch('insights-range');
     }
     move(n) {
       const next = shift(this.range, this.interval.start, n);
       const nextPeriod = this.periodAt(next);
       if (nextPeriod.start > this.periodAt(M.today).start || nextPeriod.end <= M.earliest) return;
-      this.yearJarTransition?.cancel();
-      this.jarViewer?.close(false);
-      this.owner.memoryAmberViewer?.close(false);
+      this.clearPeriodNavigation();
       this.anchor = next; this.selected = ''; this.closeEditor(); this.syncMemory(); this.owner.renderMemory(); this.render(); this.owner.dispatch('insights-period');
     }
     selectDay(date) {
       if (!M.validDate(date) || date > M.today || date < M.earliest) return;
-      if (date !== this.selected) this.owner.memoryAmberViewer?.close(false);
       this.selected = date; this.owner.memorySelection = date; this.closeEditor();
       this.owner.renderMemory(); this.render(); this.owner.dispatch('insights-day');
     }
@@ -310,167 +231,71 @@
       if (this.range === 'month') o.memoryMonthSelection = p.start.slice(0, 7);
       if (this.range === 'year' && !o.memoryMonthSelection?.startsWith(p.start.slice(0, 4))) o.memoryMonthSelection = p.start.slice(0, 4) === M.today.slice(0, 4) ? M.today.slice(0, 7) : p.start.slice(0, 4) + '-12';
     }
-    memoryItems() {
-      if (this.range === 'day') return [{ ...(this.days.find(d => d.date === this.interval.start) || M.snapshot(this.interval.start, [], this.owner.goal)), kind: 'day', future: false }];
-      return M.entries(this.days, this.range, this.owner.memoryCursor, this.weekStartsOnMonday);
-    }
-    updateAmberThumbnails(tiles) {
-      if (tiles.length) this.amberThumbnails ||= new window.NotchHydroAmberThumbnails(this.root);
-      const seed = ['day', 'week'].includes(this.range) ? this.owner.collectionProfile.seed : null;
-      this.amberThumbnails?.update(tiles, seed);
-    }
-    renderDayOverview(day) {
-      const owner = this.owner, state = day.progress >= 1 ? 'amber' : day.records.length ? 'partial' : 'empty';
-      this.q('.ni-day-overview').dataset.memoryState = state;
-      this.q('.ni-day-heading').textContent = day.date === M.today ?
-        this.text('今日有效摄入', "Today's effective intake") : this.text('当日有效摄入', 'Daily effective intake');
-      this.q('.ni-day-volume').textContent = String(day.total);
-      const line = this.q('.ni-day-waterline'), partial = state === 'partial';
-      line.hidden = !partial;
-      line.style.backgroundColor = partial ? rgba(day.color.reference) : '';
-      const remaining = day.goal - day.total;
-      this.q('.ni-day-goal').textContent = partial ? this.text(`还差 ${remaining} ml`, `${remaining} ml to go`) :
-        this.text(`目标 ${day.goal} ml`, `Goal ${day.goal} ml`);
-      const button = this.q('.ni-day-amber');
-      button.hidden = state !== 'amber';
-      if (state === 'amber') {
-        button.dataset.amberDay = day.date;
-        const date = M.dateLabel(day.date, owner.english);
-        button.setAttribute('aria-label', this.text(`查看${date}的琥珀`, `View amber for ${date}`));
-      } else {
-        delete button.dataset.amberDay;
-        button.removeAttribute('aria-label');
-      }
-      const signature = JSON.stringify(['day', owner.collectionProfile.seed, day.date, state, day.color?.amber, day.shape]);
-      if (signature === this.previewKey) {
-        this.amberThumbnails?.resume();
-        return;
-      }
-      const tiles = state === 'amber' ? [{ canvas: button.querySelector('canvas'), day, shape: owner.collectionRecord(day.date) }] : [];
-      this.updateAmberThumbnails(tiles);
-      this.previewKey = signature;
-    }
-    renderWeekCollection(preview, days) {
-      const owner = this.owner;
-      const signature = JSON.stringify([owner.collectionProfile.seed, owner.english,
-        days.map(day => [day.date, day.total, day.goal, day.records.length, day.color?.reference, day.color?.amber, day.shape])]);
-      if (signature === this.previewKey) {
-        this.amberThumbnails?.resume();
-        return;
-      }
-
-      const tiles = [];
-      const buttons = days.map(day => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'ni-week-day cursor-interaction';
-        button.dataset.previewDay = day.date;
-        button.disabled = day.future || day.date < M.earliest;
-        const date = document.createElement('span');
-        date.className = 'ni-week-date';
-        date.textContent = String(Number(day.date.slice(-2)));
-        button.append(date);
-
-        const status = [];
-        if (day.progress >= 1) {
-          button.dataset.memoryState = 'amber';
-          button.setAttribute('aria-haspopup', 'dialog');
-          status.push(this.text('已达标，查看琥珀', 'Goal reached, view amber'));
-          const stone = document.createElement('canvas');
-          stone.className = 'ni-week-amber';
-          stone.width = stone.height = 128;
-          stone.setAttribute('aria-hidden', 'true');
-          tiles.push({ canvas: stone, day, shape: owner.collectionRecord(day.date) });
-          button.append(stone);
-        } else if (day.records.length) {
-          button.dataset.memoryState = 'partial';
-          status.push(this.text('未达标', 'Below goal'));
-          const line = document.createElement('span');
-          line.className = 'ni-week-waterline';
-          line.style.backgroundColor = rgba(day.color.reference);
-          line.setAttribute('aria-hidden', 'true');
-          button.append(line);
-        } else {
-          button.dataset.memoryState = 'empty';
-          status.push(day.future ? this.text('尚未到来', 'Upcoming') : this.text('暂无记录', 'No records'));
-        }
-        if (day.records.length) status.unshift(this.text(`有效 ${day.total} / ${day.goal} 毫升`, `${day.total} of ${day.goal} ml effective`));
-        button.setAttribute('aria-label', [M.dateLabel(day.date, owner.english), ...status].join(this.text('，', ', ')));
-        if (day.date === M.today) button.setAttribute('aria-current', 'date');
-        return button;
-      });
-      preview.replaceChildren(...buttons);
-      this.updateAmberThumbnails(tiles);
-      this.previewKey = signature;
-    }
-    renderMonthCollection() {
-      const owner = this.owner, cells = this.memoryItems();
-      const days = cells.filter(Boolean);
-      const signature = JSON.stringify(['month', owner.collectionProfile.seed, owner.english, this.weekStartsOnMonday,
-        days.map(day => [day.date, day.total, day.goal, day.records.length, day.color?.reference, day.color?.amber])]);
-      if (signature === this.previewKey) {
-        this.amberThumbnails?.resume();
-        this.jarViewer?.resume();
-        return;
-      }
-      this.q('#ni-month-title').textContent = this.text('琥珀收藏', 'Amber collection');
-      const weekdays = M.weekdayHeadings(owner.english, this.weekStartsOnMonday);
-      this.q('.ni-month-weekdays').innerHTML = weekdays.map(label => `<span>${label}</span>`).join('');
-      const grid = this.q('.ni-month-grid');
+    renderCalendar(days) {
+      const first = this.interval.start;
+      this.q('.ni-calendar h2').textContent = this.text('每日目标进度', 'Daily goal progress');
+      this.q('.ni-weekdays').innerHTML = M.weekdayHeadings(this.owner.english, this.weekStartsOnMonday).map(name => `<span>${name}</span>`).join('');
+      const grid = this.q('.ni-date-grid');
       grid.setAttribute('aria-label', this.periodLabel());
-      const earned = [];
-      grid.innerHTML = cells.map(day => {
-        if (!day) return '<span aria-hidden="true"></span>';
-        const disabled = day.future || day.date < M.earliest;
-        const state = disabled ? 'future' : day.progress >= 1 ? 'amber' : day.records.length ? 'partial' : 'empty';
-        if (state === 'amber') earned.push({ day, shape: owner.collectionRecord(day.date) });
-        const color = day.color && !disabled ? rgba(day.color.reference) : null;
-        const status = {
-          amber: this.text('已达标', 'Goal reached'), partial: this.text('未达标', 'Below goal'),
-          empty: this.text('暂无记录', 'No records'), future: this.text('尚未到来', 'Upcoming')
-        }[state];
-        const label = M.dateLabel(day.date, owner.english) + this.text('，', ', ') +
-          (color ? this.text(`有效 ${day.total} 毫升，`, `${day.total} ml effective, `) : '') + status;
-        return `<button type="button" class="ni-month-day cursor-interaction" data-month-day="${day.date}" data-memory-state="${state}"
-          aria-label="${label}"${disabled ? ' disabled' : ''}${day.date === M.today ? ' aria-current="date"' : ''}>
-          <span>${Number(day.date.slice(-2))}</span>${color ? `<i class="ni-month-mark" style="background:${color}" aria-hidden="true"></i>` : ''}</button>`;
+      const empty = '<span aria-hidden="true"></span>'.repeat(M.weekdayColumn(first, this.weekStartsOnMonday));
+      const byDate = new Map(days.map(day => [day.date, day]));
+      grid.innerHTML = empty + M.monthDates(first).map(date => {
+        const day = byDate.get(date);
+        const color = dayColor(day);
+        const angle = Math.min(1, day?.progress || 0) * 360;
+        const future = date > M.today;
+        const label = M.dateLabel(date, this.owner.english) + ' · ' + (future ? this.text('尚未到来', 'Upcoming') : (day?.total || 0) + ' ml');
+        return `<button type="button" data-date="${date}" aria-label="${label}" title="${label}" style="--day-color:${color};--progress:${angle}deg"${future || date < M.earliest ? ' disabled' : ''}>${Number(date.slice(-2))}</button>`;
       }).join('');
-      const count = earned.length;
-      this.q('.ni-month-goals').textContent = this.text(`${count} 天达标`, `${count} goal ${count === 1 ? 'day' : 'days'}`);
-      const label = this.periodLabel() + this.text(`的玻璃罐，${count} 颗琥珀`, ` amber jar, ${count} ${count === 1 ? 'stone' : 'stones'}`);
-      this.jarViewer?.close(false);
-      const trigger = this.q('.ni-month-jar-open');
-      trigger.setAttribute('aria-label', this.text('放大查看', 'View ') + label);
-      this.monthJar ||= new window.NotchHydroMonthJar(this.q('.ni-month-jar-slot'));
-      const tiles = this.monthJar.update(earned, label, owner.collectionProfile.seed);
-      this.updateAmberThumbnails(tiles);
-      this.jarViewer ||= new window.NotchHydroMonthJarViewer(this);
-      this.jarViewer.bindMonth(owner.collectionProfile.seed + ':' + this.interval.start, this.monthJar, tiles);
-      trigger.onclick = () => this.jarViewer.open(label, trigger);
-      this.previewKey = signature;
     }
-    renderCollection() {
-      const { owner, range } = this;
-      const sections = ['day', 'week', 'month', 'year'];
-      for (const name of sections) {
-        const selector = name === 'day' ? '.ni-day-overview' : '.ni-' + name + '-collection';
-        this.q(selector).hidden = !owner.memorable || range !== name;
+    renderHeatmap(days) {
+      const grid = this.q('.ni-heat');
+      this.q('.ni-year-grid h2').textContent = this.text('饮水热力图', 'Hydration heatmap');
+      grid.setAttribute('aria-label', this.periodLabel());
+      const byDate = new Map(days.map(day => [day.date, day]));
+      let cells = '<span></span>'.repeat(M.weekdayColumn(this.interval.start, this.weekStartsOnMonday));
+      for (let date = this.interval.start; date < this.interval.end; date = M.addDays(date, 1)) {
+        const day = byDate.get(date), dateLabel = M.dateLabel(date, this.owner.english);
+        if (!day || !day.total) {
+          cells += `<span title="${dateLabel}${date <= M.today ? ' · 0 ml' : ''}"></span>`;
+          continue;
+        }
+        const label = `${dateLabel} · ${day.total} ml`;
+        const color = dayColor(day);
+        cells += `<button type="button" data-date="${date}" title="${label}" aria-label="${label}" style="background:${color};opacity:${.28 + .72 * day.progress}"></button>`;
       }
-      if (!owner.memorable) return;
-      if (range === 'day') {
-        this.renderDayOverview(this.memoryItems()[0]);
-      } else if (range === 'week') {
-        const grid = this.q('.ni-week-days');
-        grid.setAttribute('aria-label', this.periodLabel() + this.text('的琥珀', ' amber collection'));
-        this.renderWeekCollection(grid, this.memoryItems());
-        for (const button of grid.children) button.setAttribute('aria-pressed', String(button.dataset.previewDay === owner.memorySelection));
-      } else if (range === 'month') {
-        this.renderMonthCollection();
-      } else {
-        this.annualJars ||= new window.NotchHydroAnnualJars(this, this.q('.ni-year-jars'));
-        this.q('#ni-year-title').textContent = this.text('琥珀收藏', 'Amber collection');
-        this.annualJars.update();
+      grid.innerHTML = cells;
+    }
+    renderRhythm(days) {
+      const hours = Array(24).fill(0);
+      let count = 0, amount = 0, gaps = 0, gapMinutes = 0;
+      for (const day of days) {
+        const minutes = [];
+        for (const record of this.records(day.date)) {
+          const [hour, minute] = record.time.split(':').map(Number);
+          hours[hour] += record.effective;
+          minutes.push(hour * 60 + minute); amount += record.effective; count++;
+        }
+        minutes.sort((a, b) => a - b);
+        for (let i = 1; i < minutes.length; i++) {
+          const gap = minutes[i] - minutes[i - 1];
+          if (gap > 0 && gap < 600) { gapMinutes += gap; gaps++; }
+        }
       }
+      let peak = null, largest = 0;
+      for (let hour = 6; hour < 21; hour++) {
+        const amount = hours[hour] + hours[hour + 1];
+        if (amount > largest) { largest = amount; peak = hour; }
+      }
+      const recorded = days.filter(day => day.records.length).length;
+      this.q('.ni-rhythm h2').textContent = this.text('饮水节律', 'Drinking rhythm');
+      const stats = [
+        [this.text('高峰时段', 'Peak hours'), peak !== null ? `${peak}:00–${peak + 2}:00` : '–'],
+        [this.text('平均间隔', 'Average interval'), gaps ? `${(gapMinutes / gaps / 60).toFixed(1)} h` : '–'],
+        [this.text('日均频次', 'Drinks per day'), recorded ? (count / recorded).toFixed(1) : '–'],
+        [this.text('平均单次', 'Average per drink'), count ? `${Math.round(amount / count)} ml` : '–']
+      ];
+      this.q('.ni-rhythm dl').innerHTML = stats.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('');
     }
     periodLabel() {
       const p = this.interval, en = this.owner.english;
@@ -487,50 +312,37 @@
       if (!this.active || !this.days.length) return;
       const o = this.owner, t = (a, b) => this.text(a, b), range = this.range;
       this.root.dataset.range = range;
-      const dayFromMonth = range === 'day' && o.memorable && this.monthOrigin;
-      const monthFromYear = range === 'month' && o.memorable && this.yearOrigin;
-      const backLabel = dayFromMonth ? t('返回月历', 'Back to calendar') : monthFromYear ?
-        t('返回年视图', 'Back to year') : t('返回饮水记录', 'Back to recording');
+      const parent = this.history.at(-1)?.range;
+      const backLabel = { week: t('返回周洞察','Back to week'), month: t('返回月历','Back to calendar'), year: t('返回年洞察','Back to year') }[parent] || t('返回饮水记录','Back to recording');
       o.el.back.setAttribute('aria-label', backLabel);
-      o.el.collapse.setAttribute('aria-label', dayFromMonth || monthFromYear ? t('收起面板', 'Close panel') : t('收起面板 · Esc', 'Close panel · Esc'));
+      o.el.collapse.setAttribute('aria-label', t('收起面板', 'Close panel'));
+      this.q('.ni-scroll').setAttribute('aria-label', t('洞察内容', 'Insights'));
+      this.q('.ni-ranges').setAttribute('aria-label', t('洞察时间范围', 'Insight period'));
       this.q('.ni-period-label').textContent = this.periodLabel();
       this.q('.ni-prev').setAttribute('aria-label', range === 'day' ? t('查看上一天', 'Previous day') : t('查看上一周期', 'Previous period'));
       this.q('.ni-next').setAttribute('aria-label', range === 'day' ? t('查看下一天', 'Next day') : t('查看下一周期', 'Next period'));
       this.q('.ni-next').disabled = this.interval.start === this.periodAt(M.today).start;
       this.q('.ni-prev').disabled = shift(range, this.interval.start, -1) < this.periodAt(M.earliest).start;
       for (const b of this.root.querySelectorAll('[data-stats-range]')) { b.textContent = (o.english ? { day:'Day',week:'Week',month:'Month',year:'Year' } : { day:'天',week:'周',month:'月',year:'年' })[b.dataset.statsRange]; b.setAttribute('aria-pressed', String(b.dataset.statsRange === range)); }
-      const weekly = o.memorable && range === 'week', daily = o.memorable && range === 'day', monthly = o.memorable && range === 'month';
-      const annual = o.memorable && range === 'year';
-      const hasCollection = o.memorable;
-      const metrics = [], a = aggregate(this.days, range, this.anchor, M.today, this.weekStartsOnMonday), total = range==='day' && !daily ? this.detailRecords.reduce((s,r) => s + r.effective, 0) : 0, current = this.interval.start === this.periodAt(M.today).start;
-      const metric = (title, value, detail, reached) => metrics.push(`<div class="ni-metric"><span>${title}</span><strong>${value}</strong><small${reached ? ' class="ni-reached"' : ''}>${detail}</small></div>`);
-      if (!o.memorable) {
-        const intake = range === 'day' ? total : o.total, remaining = Math.max(0, o.goal - intake);
-        metric(range === 'day' && !current ? t('当日有效摄入','Daily intake') : t('今日有效摄入','Today'), `${intake} ml`, remaining ? t(`距目标还差 ${remaining}`,`${remaining} ml to go`) : range === 'day' ? t('目标已达成 ✨','Goal reached ✨') : t('今日目标已达成 ✨','Goal reached ✨'), !remaining);
-      }
-      if (range === 'day' && !daily) {
-        metric(t('目标完成','Goal progress'), Math.round(total / o.goal * 100) + '%', t(`每日目标 ${o.goal} ml`,`Goal ${o.goal} ml`));
-        metric(t('饮水次数','Drink entries'), t(`${this.detailRecords.length} 次`,String(this.detailRecords.length)), this.detailRecords[0] ? t('最近 ','Last ') + this.detailRecords[0].time : t('尚未记录','No entries yet'));
-      } else if (!hasCollection) {
-        const nowStart=this.periodAt(M.today).start, start=this.interval.start;
-        const offset=range==='week'?Math.round((parse(nowStart)-parse(start))/604800000):range==='month'?(Number(nowStart.slice(0,4))-Number(start.slice(0,4)))*12+Number(nowStart.slice(5,7))-Number(start.slice(5,7)):Number(nowStart.slice(0,4))-Number(start.slice(0,4));
-        const periodName = range === 'week' ? (current ? '本周' : offset===1?'上周':`${offset} 周前`) : range === 'month' ? (current ? '本月' : offset===1?'上月':`${offset} 个月前`) : (current ? '本年度' : offset===1?'去年':`${offset} 年前`);
-        metric(t(periodName + '日均','Daily average'), a.average + ' ml', range === 'month' ? t(`达标 ${a.goalDays} / ${a.count} 天`,`${a.goalDays} / ${a.count} goal days`) : t(`目标达成率 ${Math.round(a.average / o.goal * 100)}%`,`${Math.round(a.average / o.goal * 100)}% of goal`));
-        let streak = 0, date = o.total < o.goal ? M.addDays(M.today,-1) : M.today;
-        while (this.days.find(d => d.date === date)?.progress >= 1) { streak++; date = M.addDays(date,-1); }
-        metric(range === 'week' ? current ? t('连续达标','Goal streak') : t('周期达标','Goal days') : t('周期累计','Period total'), range === 'week' ? current ? t(`${streak} 天`,`${streak} days`) : `${a.goalDays} / ${a.count}` : (a.total / 1000).toFixed(1) + ' L', range === 'week' ? t('非提醒日自动豁免','Rest days exempt') : t('有效水合总量','Effective hydration'));
-      }
-      const cards = this.q('.ni-metrics'), average = this.q('.ni-chart-average');
-      cards.hidden = hasCollection;
-      cards.innerHTML = metrics.join('');
-      average.hidden = !weekly && !monthly && !annual;
-      if (!average.hidden) average.textContent = t(`日均 ${a.average} ml`, `Daily average ${a.average} ml`);
-      if (weekly) {
-        this.q('#ni-week-title').textContent = t('琥珀收藏', 'Amber collection');
-        this.q('.ni-week-goals').textContent = t(`${a.goalDays} 天达标`, `${a.goalDays} goal ${a.goalDays === 1 ? 'day' : 'days'}`);
-      }
-      this.points = chartPoints(this.days, range, this.anchor, range === 'day' ? this.records(this.detailDay) : [], this.weekStartsOnMonday); this.renderChart(); this.renderDetail();
-      this.renderCollection();
+      const a = aggregate(this.days, range, this.anchor, M.today, this.weekStartsOnMonday);
+      const days = this.days.filter(day => day.date >= a.start && day.date < a.end);
+      const day = days[0];
+      const metrics = range === 'day' ? [
+        [t('有效摄入', 'Effective intake'), `${a.total} ml`],
+        [t('每日目标', 'Daily goal'), `${day?.goal ?? o.goal} ml`]
+      ] : [
+        [t('日均补水', 'Daily average'), `${a.average} ml`],
+        [t('达标天数', 'Goal days'), String(a.goalDays)]
+      ];
+      this.q('.ni-metrics').innerHTML = metrics.map(([label, value]) => `<div class="ni-metric"><span>${label}</span><strong>${value}</strong></div>`).join('');
+      this.q('.ni-calendar').hidden = range !== 'month';
+      this.q('.ni-year-grid').hidden = range !== 'year';
+      this.q('.ni-rhythm').hidden = range !== 'week';
+      if (range === 'month') this.renderCalendar(days);
+      if (range === 'year') this.renderHeatmap(days);
+      if (range === 'week') this.renderRhythm(days);
+      this.points = chartPoints(this.days, range, this.anchor, range === 'day' ? this.records(this.detailDay) : [], this.weekStartsOnMonday);
+      this.renderChart(); this.renderDetail();
       const moreLabel = t('更多操作', 'More actions');
       this.actions.button.setAttribute('aria-label', moreLabel);
       this.actions.button.title = moreLabel;
@@ -544,10 +356,10 @@
     renderChart() {
       const range = this.range, t = (a,b) => this.text(a,b), pts = this.points, goal = this.owner.goal;
       const title = {
-        day: this.owner.memorable ? t('每小时饮水趋势', 'Hourly hydration trend') : t('每小时有效补水 (ml)', 'Hourly hydration (ml)'),
-        week: this.owner.memorable ? t('饮水趋势', 'Hydration trend') : t('每日有效补水 (ml)', 'Daily hydration (ml)'),
-        month: this.owner.memorable ? t('饮水趋势', 'Hydration trend') : t('月度补水趋势曲线 (ml)', 'Daily hydration (ml)'),
-        year: this.owner.memorable ? t('饮水趋势', 'Hydration trend') : t('各月日均补水对比 (ml)', 'Monthly daily average (ml)')
+        day: t('每小时饮水趋势', 'Hourly hydration'),
+        week: t('七天补水趋势', 'Daily hydration'),
+        month: t('每日补水趋势', 'Daily hydration'),
+        year: t('各月日均补水', 'Daily average by month')
       }[range];
       this.q('.ni-chart-title').textContent = title; this.q('.ni-plot').setAttribute('aria-label', range === 'year' ? t('各月日均有效摄入量，毫升', 'Average daily intake by month, in milliliters') : title);
       const maximum = Math.max(range === 'day' ? 500 : Math.max(2400,goal * 1.2), ...pts.map(p => p.amount)), plot = this.q('.ni-plot');
@@ -562,10 +374,10 @@
       const currentHour = range==='day'?Number(this.detailRecords[0]?.time.slice(0,2)):null;
       html += pts.map((p,i) => {
         const current = range === 'week' ? p.date === this.detailDay : range === 'year' ? p.date.slice(0,7) === M.today.slice(0,7) : range === 'day' ? p.hour === currentHour : false;
-        const minimum = range === 'day' || (range === 'year' && this.owner.memorable) ? 0 : range === 'year' ? .06 : .04;
+        const minimum = p.amount ? .04 : 0;
         const fraction = Math.max(minimum, Math.min(1,p.amount / maximum));
         const label = this.pointLabel(p) + '，' + (p.future ? t('尚未到来','Upcoming') : `${Math.round(p.amount)} ml`);
-        return `<button type="button" class="ni-mark cursor-interaction${current ? ' current' : ''}${p.amount >= goal ? ' reached' : ''}${p.future ? ' future' : ''}" data-index="${i}"${range === 'year' && this.owner.memorable && p.future ? ' disabled' : ''} aria-label="${label}" style="left:${position(i,pts.length,width,range)}px;--ni-bar-height:${84 * fraction}px"><span class="ni-bar"${range === 'month' ? ' hidden' : ''}></span></button>`;
+        return `<button type="button" class="ni-mark cursor-interaction${current ? ' current' : ''}${p.amount >= (p.goal || goal) ? ' reached' : ''}${p.future ? ' future' : ''}" data-index="${i}"${p.future || p.date < M.earliest || (range === 'year' && !p.amount) ? ' disabled' : ''} aria-label="${label}" style="left:${position(i,pts.length,width,range)}px;--ni-bar-height:${84 * fraction}px"><span class="ni-bar"${p.color ? ` style="background:${p.color}"` : ''}${range === 'month' ? ' hidden' : ''}></span></button>`;
       }).join('');
       html += `<span class="ni-goal-label" style="top:${range === 'day' ? 0 : goalY - 14}px">${range === 'day' ? Math.round(maximum) : goal}</span><div class="ni-hover" hidden><span class="ni-crosshair"></span><span class="ni-tooltip"><span></span><strong></strong></span><span class="ni-hover-dot"></span></div>`;
       plot.innerHTML = html;
@@ -581,7 +393,7 @@
           if (range === 'year') {
             const month = Number(point.date.slice(5,7));
             current = point.date.slice(0,7) === M.today.slice(0,7);
-            label = this.owner.memorable ? t(month + '月', monthNames[month - 1]) : month;
+            label = t(month + '月', monthNames[month - 1]);
           } else {
             const weekday = parse(point.date).getUTCDay();
             current = point.date === this.detailDay;
@@ -611,7 +423,7 @@
     clearHover() { this.q('.ni-hover')?.setAttribute('hidden',''); this.q('.ni-plot').classList.remove('hovering'); }
     renderDetail() {
       const annual = this.range === 'year';
-      const combined = this.owner.memorable === true && !annual;
+      const combined = this.range === 'day';
       const records = annual ? [] : this.detailRecords;
       const t = (zh, en) => this.text(zh, en);
       const totals = new Map();
@@ -634,7 +446,7 @@
       const order = new Set([...(this.owner.drinkCatalog || drinks).map(d => d.id), ...recordedDrinks.keys()]);
       const groups = Array.from(order).filter(id => totals.get(id) > 0).map(id => recordedDrinks.get(id));
       const date = M.dateLabel(this.detailDay, this.owner.english);
-      const prefix = this.range === 'month' ? t('整月', 'Monthly ') : annual ? t('全年', 'Yearly ') :
+      const prefix = this.range === 'week' ? t('本周', 'Weekly ') : this.range === 'month' ? t('整月', 'Monthly ') : annual ? t('全年', 'Yearly ') :
         this.detailDay === M.today ? t('今日', "Today's ") : date + ' · ';
       const month = this.range === 'month';
       const detailPeriod = month ? this.periodLabel() : date;
@@ -652,9 +464,9 @@
       }
 
       const breakdown = this.q('.ni-breakdown'), timeline = this.q('.ni-timeline');
-      timeline.hidden = annual || combined;
+      timeline.hidden = true;
       if (timeline.hidden) timeline.innerHTML = '';
-      if (annual) {
+      if (this.range !== 'day') {
         breakdown.innerHTML = heading + composition;
         return;
       }
@@ -675,7 +487,7 @@
         list = `<p class="ni-empty">${empty}</p>`;
       }
       breakdown.innerHTML = heading + composition + (combined ? list : '');
-      if (!combined) timeline.innerHTML = `<h2>${prefix + t('饮水记录', 'drink records')}</h2>${list}`;
+
     }
     scrollbar() {
       const s = this.q('.ni-scroll'), thumb = this.q('.ni-scrollbar span'), height = s.clientHeight;
@@ -714,9 +526,9 @@
     }
     replaceDay(date, records) {
       this.overrides.set(date,records.map(({id,...r})=>r));
-      if (date===M.today) { this.owner.records=records.map(({id,...r})=>r); this.owner.visual=this.owner.total; this.owner.feedback=null; this.owner.round=null; this.owner.affirmation=null; this.owner.affirmationsReached={first:records.length>0,half:this.owner.total>=this.owner.goal/2}; this.owner.toastUntil=0; if(this.owner.total<this.owner.goal)this.owner.goalAt=null; this.owner.fluid?.cancelEnding(); this.owner.updateGuidance(); this.owner.renderStatus(); }
+      if (date===M.today) { this.owner.records=records.map(({id,...r})=>r); this.owner.visual=this.owner.total; this.owner.feedback=null; this.owner.round=null; this.owner.affirmation=null; this.owner.affirmationsReached={first:records.length>0,half:this.owner.total>=this.owner.goal/2}; if(this.owner.total<this.owner.goal)this.owner.goalAt=null; this.owner.fluid?.cancelEnding(); this.owner.updateGuidance(); this.owner.renderStatus(); }
       const goal = date === M.today ? this.owner.goal : this.days.find(day => day.date === date)?.goal ?? this.owner.goal;
-      const snapshot=M.snapshot(date,records,goal,this.owner.collectionProfile?.id); this.owner.memoryDays=this.owner.memoryDays.map(d=>d.date===date?snapshot:d);
+      const snapshot=M.snapshot(date,records,goal); this.owner.memoryDays=this.owner.memoryDays.map(d=>d.date===date?snapshot:d);
     }
     remove(id) { const r=this.detailRecords.find(r=>r.id===id); if(!r)return; this.replaceDay(r.date,this.records(r.date).filter(v=>v.id!==id)); this.closeEditor(); this.owner.renderMemory(); this.render(); this.owner.dispatch('insights-remove'); }
     saveEditor(data) {
@@ -728,7 +540,7 @@
       const effective = old && old.drink === drink && old.raw === raw ? old.effective : Math.round(raw * drink.factor);
       this.replaceDay(date,[...this.records(date),{drink,raw,time,effective}]);
       this.closeEditor(true);
-      if (this.range !== 'day' && !(this.owner.memorable && this.range === 'month')) this.range='week';
+      this.range='day'; this.clearPeriodNavigation();
       this.anchor=date; this.selected=date;
       this.syncMemory(); this.owner.renderMemory(); this.render(); this.owner.dispatch('insights-save');
     }
@@ -739,7 +551,7 @@
         return [r.date, r.time, '"' + value.replaceAll('"', '""') + '"', r.raw, r.effective];
       })];
       const a=document.createElement('a'), url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(row=>row.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
-      a.href=url; a.download='NotchHydro_Demo_Records.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); this.owner.dispatch('insights-export');
+      a.href=url; a.download='Sipmetra_Demo_Records.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); this.owner.dispatch('insights-export');
     }
   }
   window.NotchHydroInsights = Insights;

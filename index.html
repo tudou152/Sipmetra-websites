@@ -3,27 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="在 iPhone 和 Mac 上记录饮水，按自己的节奏收到提醒。喝水达标，收下一颗琥珀。通过 TestFlight 加入测试。">
+  <meta name="description" content="用 Sipmetra 在 iPhone 和 Mac 上记录水、茶和咖啡，按作息设置喝水提醒，从周趋势和月历回看每天的补水习惯。">
   <title>Sipmetra · iPhone 与 Mac 饮水记录</title>
   <link rel="alternate" hreflang="zh-CN" href="index.html">
   <link rel="alternate" hreflang="en" href="en.html">
-  <link rel="icon" type="image/png" href="assets/sipmetra-small.png?v=a50e4382760d">
-  <link rel="stylesheet" href="styles.css?v=1dcd980704b7">
+  <link rel="icon" type="image/png" href="assets/sipmetra-small.png?v=b50f78b668b0">
+  <link rel="stylesheet" href="styles.css?v=5e935b49cb4b">
   <link rel="stylesheet" href="demo/screen.css?v=b3f9ec8f8e74">
   <script src="language-menu.js?v=d501e73b7907"></script>
   <script src="recording-previews.js?v=5bd41632312c" defer></script>
-  <script src="demo/screen.js?v=379202166154" defer></script>
+  <script src="demo/screen.js?v=a2c1bbe520e0" defer></script>
 </head>
 <body class="home-page" id="top">
   <header class="site-header">
     <nav class="navigation" aria-label="主导航">
       <a class="brand" href="#top" aria-label="Sipmetra 首页">
-        <img src="assets/sipmetra-small.png?v=a50e4382760d" width="34" height="34" alt="">
+        <img src="assets/sipmetra-small.png?v=b50f78b668b0" width="34" height="34" alt="">
         <span>Sipmetra</span>
       </a>
       <ul class="nav-links">
         <li><a href="#recording">记录</a></li>
-        <li><a href="#amber">琥珀</a></li>
+        <li><a href="#reminders">提醒</a></li>
         <li><a href="#insights">洞察</a></li>
         <li class="demo-nav-item"><a href="#demo">操作原型</a></li>
         <li class="language-item">
@@ -42,9 +42,9 @@
   <main>
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-content">
-        <img class="hero-icon" src="assets/sipmetra.png?v=474a07f941d0" width="84" height="84" alt="">
-        <h1 id="hero-title">喝水达标，<wbr><span class="keep-together">收下一颗琥珀。</span></h1>
-        <p class="hero-description">在 iPhone 和 Mac 上随手记录饮水，<wbr><span class="keep-together">按自己的节奏收到提醒。</span></p>
+        <img class="hero-icon" src="assets/sipmetra.png?v=bb63abffba3c" width="84" height="84" alt="">
+        <h1 id="hero-title">喝完，<wbr><span class="keep-together">随手记一杯。</span></h1>
+        <p class="hero-description">在 iPhone 和 Mac 上按作息接收喝水提醒，<wbr><span class="keep-together">回看每天几点喝、喝了什么。</span></p>
         <div class="hero-actions">
           <a class="primary-button" href="https://testflight.apple.com/join/gCJ51gYR">加入 iPhone 测试</a>
           <a class="primary-button" href="https://testflight.apple.com/join/qNRPEf7V">加入 Mac 测试</a>
@@ -56,7 +56,7 @@
     <section class="prototype-section" id="demo" aria-label="饮水互动演示" aria-describedby="demo-caption">
       <div class="prototype-stage">
         <div class="prototype-screen">
-          <iframe class="prototype-frame" src="demo/notchhydro/embed.html?language=zh" title="Sipmetra 饮水面板" width="512" height="640" loading="lazy"></iframe>
+          <iframe class="prototype-frame" src="demo/notchhydro/embed.html?language=zh&amp;v=3f81b4644c71" title="Sipmetra 饮水面板" width="512" height="640" loading="lazy"></iframe>
         </div>
       </div>
       <p class="prototype-caption" id="demo-caption">点击 Dock 图标，体验互动演示。</p>
@@ -67,78 +67,78 @@
         <figure class="device-preview iphone-preview">
           <div class="preview-media">
             <div class="recording-media screenshot screenshot-portrait">
-              <video width="540" height="1174"
-                     poster="assets/zh-CN/iphone-hydration-home.webp?v=f69519748889"
-                     aria-label="iPhone 上点选 250 毫升，水位升至 2,000 毫升并生成琥珀"
+              <video width="720" height="1564"
+                     poster="assets/zh-CN/iphone-hydration-home.webp?v=631bdaaf7371"
+                     aria-label="iPhone 上记录一杯水，水位随今日补水量一起上升"
                      muted playsinline loop controls preload="none">
-                <source src="assets/zh-CN/iphone-recording.mp4?v=929e4bdc9bf3" type="video/mp4">
-                <img src="assets/zh-CN/iphone-hydration-home.webp?v=f69519748889" width="540" height="1174" alt="iPhone 上点选 250 毫升，水位升至 2,000 毫升并生成琥珀">
+                <source src="assets/zh-CN/iphone-recording.mp4?v=dc8d5e57476a" type="video/mp4">
+                <img src="assets/zh-CN/iphone-hydration-home.webp?v=631bdaaf7371" width="960" height="2086" alt="iPhone 上记录一杯水，水位随今日补水量一起上升">
               </video>
               <button class="recording-toggle" type="button" aria-label="播放 iPhone 动画"
                       data-play-label="播放 iPhone 动画" data-pause-label="暂停 iPhone 动画" hidden></button>
             </div>
           </div>
           <figcaption>
-            <h2>拿起 iPhone，随手记一杯。</h2>
-            <p>今天喝了多少、下次几点提醒，打开就能看到。</p>
+            <h2>在 iPhone 上，喝多少就记多少。</h2>
+            <p>选好饮品，轻点杯量，或长按拖动来微调。打开声音，达标时就能听到杯中饮品奏出的五个音。</p>
           </figcaption>
         </figure>
-        <figure class="device-preview mac-preview" id="reminders">
+        <figure class="device-preview mac-preview">
           <div class="preview-media">
             <div class="recording-media screenshot">
               <video width="1120" height="700"
-                     poster="assets/zh-CN/notch-recording.webp?v=9d9f76298c38"
-                     aria-label="Mac 刘海下展开饮水面板，点选 250 毫升达标并生成琥珀"
+                     poster="assets/zh-CN/notch-recording.webp?v=dd9e0b58c3ed"
+                     aria-label="Mac 屏顶面板记入 250 毫升，今日补水量从 1,750 升至 2,000 毫升"
                      muted playsinline loop controls preload="none">
-                <source src="assets/zh-CN/mac-recording.mp4?v=52b1d2452d53" type="video/mp4">
-                <img src="assets/zh-CN/notch-recording.webp?v=9d9f76298c38" width="1120" height="700" alt="Mac 刘海下展开饮水面板，点选 250 毫升达标并生成琥珀">
+                <source src="assets/zh-CN/mac-recording.mp4?v=05f713ec6974" type="video/mp4">
+                <img src="assets/zh-CN/notch-recording.webp?v=dd9e0b58c3ed" width="1120" height="700" alt="Mac 屏顶面板记入 250 毫升，今日补水量从 1,750 升至 2,000 毫升">
               </video>
               <button class="recording-toggle" type="button" aria-label="播放 Mac 动画"
                       data-play-label="播放 Mac 动画" data-pause-label="暂停 Mac 动画" hidden></button>
             </div>
           </div>
           <figcaption>
-            <h2>从 Mac 的刘海，记下每一杯水。</h2>
-            <p>到了提醒时间，饮水面板会从刘海下自动展开。想随手记一杯，也可以点菜单栏水滴，或按 <kbd>⌥ W</kbd> 打开面板。</p>
+            <h2>从 Mac 屏幕顶端记一杯。</h2>
+            <p>点菜单栏水滴，或按 <kbd>⌥ W</kbd> 打开饮水面板。到了提醒时间，面板也会从屏幕顶部展开。</p>
           </figcaption>
         </figure>
       </div>
       <div class="device-details">
-        <p class="sync-note">开启 iCloud 同步，在任一设备记下的饮水和收下的琥珀，都能在另一台看到。</p>
+        <p class="sync-note">离线也能记。开启 iCloud 同步后，iPhone 和 Mac 会同步饮水记录、每日目标和提醒安排。</p>
         <figure class="widget-preview">
-          <img class="screenshot" src="assets/zh-CN/iphone-home-widget.webp?v=829655d3225a" width="960" height="528" alt="iPhone 主屏幕上的饮水小组件，带有 150、250 和 350 毫升的记录按钮" loading="lazy" decoding="async">
-          <figcaption>在主屏幕点一下杯量，就能记一杯水。</figcaption>
+          <img class="screenshot" src="assets/zh-CN/iphone-home-widget.webp?v=f26fe2394ec1" width="960" height="528" alt="iPhone 主屏小组件列出水、咖啡和茶三种常喝饮品及杯量" loading="lazy" decoding="async">
+          <figcaption>常喝的饮品，点一下小组件就能记。</figcaption>
         </figure>
       </div>
     </section>
 
     <div class="features">
-      <section class="feature amber-feature" id="amber" aria-labelledby="amber-title">
+      <section class="feature reminders-feature" id="reminders" aria-labelledby="reminders-title">
         <div class="feature-copy">
-          <h2 id="amber-title">达标时，<wbr><span class="keep-together">一滴水凝成琥珀。</span></h2>
-          <p>它的颜色来自今天喝过的饮品。</p>
+          <h2 id="reminders-title">给午休留个空档。</h2>
+          <p>选好提醒的星期、时段和间隔，把上午和下午分开。在 iPhone 上展开通知，点杯量就能记一杯白水。</p>
         </div>
-        <img class="screenshot" src="assets/zh-CN/goal-amber.webp?v=ffd2d5f8ba55" width="1760" height="1100" alt="Mac 饮水面板显示今日已达标，薄荷绿色的琥珀浮在水面上方" loading="lazy" decoding="async">
+        <img class="screenshot" src="assets/zh-CN/reminder-settings.webp?v=2f32bea0aa9a" width="840" height="1150" alt="Mac 提醒设置分别安排了上午和下午的饮水提醒时段" loading="lazy" decoding="async">
       </section>
 
-      <section class="feature insights-feature" id="insights" aria-label="饮水洞察和琥珀收藏">
+      <section class="feature insights-feature" id="insights" aria-label="周洞察与月洞察">
         <div class="insight-pair">
           <figure class="device-preview">
             <div class="preview-media">
-              <img class="screenshot" src="assets/zh-CN/weekly-insights.webp?v=44b580b61888" width="1760" height="1100" alt="Mac 每周洞察显示七天的饮水趋势和四颗达标琥珀" loading="lazy" decoding="async">
+              <img class="screenshot" src="assets/zh-CN/weekly-insights.webp?v=5960eef229cf" width="840" height="940" alt="Mac 周洞察展示七天补水量、喝水高峰时段和两杯之间的平均间隔" loading="lazy" decoding="async">
             </div>
             <figcaption>
-              <h2>看看这一周喝得怎么样。</h2>
-              <p>每天喝了多少、哪天达标，一眼就能看清。</p>
+              <h2>这一周，常在几点喝水？</h2>
+              <p>周趋势显示每天的补水量，下面还能看到喝水最集中的时段，以及两杯之间平均隔了多久。</p>
             </figcaption>
           </figure>
           <figure class="device-preview">
             <div class="preview-media">
-              <img class="screenshot screenshot-portrait" src="assets/zh-CN/iphone-monthly-jar.webp?v=f7acf2f8c720" width="960" height="2088" alt="iPhone 上的十月玻璃罐装有 18 颗琥珀" loading="lazy" decoding="async">
+              <img class="screenshot screenshot-portrait" src="assets/zh-CN/iphone-monthly-insights.webp?v=6132164f90d4" width="960" height="2086" alt="iPhone 月洞察用进度环显示日历上每天的饮水目标完成度" loading="lazy" decoding="async">
             </div>
             <figcaption>
-              <h2>把达标的日子，一颗颗收藏。</h2>
-              <p>打开玻璃罐，看看这个月收下了哪些琥珀。</p>
+              <h2>这个月，哪几天喝够了？</h2>
+              <p>月历上的圆环显示每天离目标还有多远。点开日期，可以看当天的补水量和饮品占比。</p>
             </figcaption>
           </figure>
         </div>

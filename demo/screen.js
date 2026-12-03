@@ -20,7 +20,7 @@
     </div>
     <div class="prototype-dock" role="group" aria-label="Dock">
       <button type="button" data-view="record" aria-label="${labels.record}" title="${labels.record}" disabled>
-        <img class="prototype-dock-app" src="assets/sipmetra.png" alt="" width="34" height="34">
+        <img class="prototype-dock-app" src="assets/sipmetra.png?v=bb63abffba3c" alt="" width="34" height="34">
       </button>
       <button type="button" data-view="stats" aria-label="${labels.stats}" title="${labels.stats}" disabled>
         <span class="prototype-dock-tile prototype-dock-stats"><img src="demo/desktop-assets/statistics.png" alt="" width="21" height="17"></span>

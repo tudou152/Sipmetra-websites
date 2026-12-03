@@ -1,0 +1,32 @@
+.ni-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.ni-metric { background: none; box-shadow: none; padding: 0; }
+.ni-metric > span, .ni-rhythm dt { color: #a8acb3; font-size: 11px; }
+.ni-metric strong { font-size: 22px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.ni-calendar, .ni-year-grid, .ni-rhythm { margin: 3px 0 1px; }
+.ni-calendar h2, .ni-year-grid h2, .ni-rhythm h2 { margin-bottom: 8px; }
+.ni-weekdays, .ni-date-grid { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; }
+.ni-weekdays { font-size: 10px; color: #999ba2; margin-bottom: 4px; }
+.ni-date-grid { row-gap: 3px; }
+.ni-date-grid button {
+  width: 25px; height: 25px; padding: 0; border: 0; border-radius: 50%;
+  color: #eee; font-size: 10px; font-variant-numeric: tabular-nums; cursor: pointer;
+  background: radial-gradient(closest-side, #101215 80%, transparent 84%),
+    conic-gradient(var(--day-color) var(--progress), #303339 var(--progress));
+}
+.ni-date-grid button:disabled { color: #74767a; cursor: default; }
+.ni-date-grid button:hover:enabled, .ni-date-grid button:focus-visible { outline: 1px solid #fff; }
+.ni-heat-scroll { overflow-x: auto; padding: 2px; scrollbar-width: thin; }
+.ni-heat { display: grid; grid-template-rows: repeat(7, 8px); grid-auto-columns: 8px; grid-auto-flow: column; gap: 2px; width: max-content; }
+.ni-heat > * { width: 8px; height: 8px; background: #24262a; border-radius: 2px; border: 0; padding: 0; }
+.ni-heat button:is(:hover,:focus-visible) { outline: 1px solid #fff; }
+.ni-rhythm dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+.ni-rhythm dd { margin: 1px 0 0; font-size: 13px; color: #eee; }
+.nh-insights[data-range=week] .ni-bar { position: relative; }
+.nh-insights[data-range=week] .ni-mark.reached .ni-bar::after { content: ''; position: absolute; top: 2px; left: 50%; transform: translateX(-50%); width: 3px; height: 3px; border-radius: 50%; background: #fff; }
+.ns-interval-fields { display: flex; align-items: center; gap: 6px; }
+.ns-interval-fields :is(select,input) { font: inherit; font-size: 12px; color: #e5e6e8; background: #292a2d; border: 1px solid #4b4c50; padding: 3px 6px; border-radius: 5px; }
+.ns-interval-fields input { width: 54px; }
